@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "新驱动 DTS 节点启用流程", "output": "workflow.html", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [ { "id": "dev", "label": "开发" }, { "id": "build", "label": "构建" }, { "id": "board", "label": "板端" } ],
+  "nodes": [
+    { "id": "dts", "lane": "dev", "col": 0, "type": "backend", "label": "写 DTS 节点", "sublabel": "compatible / reg" },
+    { "id": "drv", "lane": "dev", "col": 1, "type": "backend", "label": "实现驱动 probe", "sublabel": "of_match_table" },
+    { "id": "kconfig", "lane": "build", "col": 0, "type": "backend", "label": "使能 Kconfig", "sublabel": "CONFIG_SENSORS_SHT30=y" },
+    { "id": "build", "lane": "build", "col": 1, "type": "database", "label": "编译 dtb + kernel" },
+    { "id": "boot", "lane": "board", "col": 0, "type": "external", "label": "烧写启动", "sublabel": "观察 dmesg" },
+    { "id": "probe", "lane": "board", "col": 1, "type": "backend", "label": "probe 成功？", "sublabel": "看 dmesg 有无 probe 返回值" },
+    { "id": "ok", "lane": "board", "col": 2, "type": "backend", "label": "读 /sys/class/hwmon", "sublabel": "验证温度值", "yOffset": -70 },
+    { "id": "fail", "lane": "board", "col": 2, "type": "security", "label": "查 dmesg / dtbs_check", "sublabel": "回到 DTS 修正", "yOffset": 70 }
+  ],
+  "edges": [
+    { "from": "dts", "to": "drv", "label": "节点字段决定 probe 参数" },
+    { "from": "drv", "to": "kconfig" },
+    { "from": "kconfig", "to": "build" },
+    { "from": "build", "to": "boot" },
+    { "from": "boot", "to": "probe" },
+    { "from": "probe", "to": "ok", "label": "是" },
+    { "from": "probe", "to": "fail", "label": "否" },
+    { "from": "fail", "to": "dts", "label": "修 DTS 后重试", "variant": "dashed" }
+  ]
+}

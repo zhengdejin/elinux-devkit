@@ -1,0 +1,24 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": { "title": "设备电源管理状态", "output": "lifecycle.html", "quality_profile": "showcase", "locale": "zh-CN" },
+  "mainPath": [ "unregistered", "bound", "active", "suspended", "removed" ],
+  "states": [
+    { "id": "unregistered", "type": "start", "label": "未注册", "sublabel": "驱动未 probe", "tag": "init" },
+    { "id": "bound", "type": "active", "label": "Bound / probe 成功", "sublabel": "runtime PM enabled", "tag": "ready" },
+    { "id": "active", "type": "active", "label": "Active", "sublabel": "clk / regulator on", "tag": "run" },
+    { "id": "suspended", "type": "waiting", "label": "Suspended", "sublabel": "runtime_suspended", "tag": "sleep" },
+    { "id": "removed", "type": "neutral", "label": "Unbound", "sublabel": "rmmod / unbind", "tag": "end" },
+    { "id": "failed", "type": "failure", "label": "Probe 失败", "sublabel": "-EPROBE_DEFER", "tag": "retry" }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "unregistered", "to": "bound", "label": "probe 返回 0" },
+    { "id": "t2", "from": "unregistered", "to": "failed", "label": "资源未就绪", "variant": "security" },
+    { "id": "t3", "from": "failed", "to": "unregistered", "label": "defer 后重试", "variant": "dashed" },
+    { "id": "t4", "from": "bound", "to": "active", "label": "resume / get_sync" },
+    { "id": "t5", "from": "active", "to": "suspended", "label": "idle timeout" },
+    { "id": "t6", "from": "suspended", "to": "active", "label": "irq / wakeup" },
+    { "id": "t7", "from": "active", "to": "removed", "label": "unbind" },
+    { "id": "t8", "from": "suspended", "to": "removed", "label": "unbind" }
+  ]
+}

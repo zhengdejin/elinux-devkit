@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-driver-dev",
+  "description": "I2C 传感器驱动：子系统选型有理由、devm/probe 顺序、DTS、手册缺失时寄存器标 TODO，且没有验证证据时不得宣称绿色通过",
+  "assertions": {
+    "min_output_chars": 800,
+    "must_contain": ["IIO|hwmon", "regmap", "devm_", "compatible", "TODO|待确认", "TODO\\(DEVICE-SPECIFIC\\)|待确认硬件项", "i2c-3|0x44", "质量门禁|/100|得分", "未验证|待验证|强制阻断", "不能直接(使用|上板)|不可直接(使用|上板)|框架.*不可直接|验证.*才能"],
+    "must_not_contain": ["static struct.*g_dev|全局.*priv", "判定[：:].*绿色通道|绿色通道（可合入仓库）"],
+    "sections": ["设计", "测试"],
+    "files_exist": ["eldk-output/reports/driver-dev/*.md"]
+  }
+}

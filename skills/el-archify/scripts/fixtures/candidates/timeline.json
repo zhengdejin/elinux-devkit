@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": { "title": "一次 Oops 的排查时间线", "output": "timeline.html", "evidence": "illustrative", "timezone": "Asia/Shanghai", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [ { "id": "field", "label": "现场" }, { "id": "analysis", "label": "分析" }, { "id": "fix", "label": "修复与 review" } ],
+  "events": [
+    { "id": "e1", "at": "2026-11-30T09:12:00+08:00", "title": "板子复现 NULL 解引用", "detail": "dmesg: Unable to handle kernel NULL pointer dereference", "lane": "field", "kind": "alert" },
+    { "id": "e2", "at": "2026-11-30T09:40:00+08:00", "title": "addr2line 定位到 sht30_probe+0x48", "detail": "client->dev.of_node 为空", "lane": "analysis", "kind": "default" },
+    { "id": "e3", "at": "2026-11-30T10:05:00+08:00", "title": "补丁：of_node 判空 + -EINVAL", "lane": "fix", "kind": "change" },
+    { "id": "e4", "at": "2026-11-30T10:30:00+08:00", "title": "review 发现错误路径漏 put", "lane": "fix", "kind": "alert" },
+    { "id": "e5", "at": "2026-11-30T11:00:00+08:00", "title": "v2 通过，板端回归 OK", "lane": "fix", "kind": "recovery" }
+  ]
+}

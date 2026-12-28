@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-2.0
+#
+# 外部（out-of-tree）内核模块 Makefile 模板
+#
+# 用法:
+#   make KDIR=/path/to/linux ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+#   make KDIR=... ARCH=... CROSS_COMPILE=... W=1          # 额外警告
+#   make KDIR=... ARCH=... CROSS_COMPILE=... sparse        # sparse 静态检查
+#   make KDIR=... checkpatch
+#   make KDIR=... ARCH=... CROSS_COMPILE=... INSTALL_MOD_PATH=/path/to/rootfs install
+#   make KDIR=... ARCH=... CROSS_COMPILE=... compile_commands.json   # 供 clangd 使用（5.10+）
+#
+# KDIR 要求:
+#   - 已配置并执行过 `make modules_prepare`（最好是完整编译过）的内核树
+#   - .config 与 Module.symvers 必须来自目标板上正在运行的内核，否则结构体布局可能不一致
+#   - 使用 O= 分离编译时，KDIR 指向输出目录
+
+ifneq ($(KERNELRELEASE),)
+# ---------------------------------------------------------------- Kbuild 部分
+obj-m := foo_platform.o foo_i2c.o
+
+# 多文件模块示例:
+# obj-m     += foo.o
+# foo-y     := foo_core.o foo_hw.o
+# foo-$(CONFIG_DEBUG_FS) += foo_debugfs.o
+
+# 需要时打开: 让 dev_dbg/pr_debug 默认输出（更推荐使用 dynamic debug）
+# ccflags-y += -DDEBUG
+
+else
+# ---------------------------------------------------------------- 外部调用部分
+KDIR ?= /lib/modules/$(shell uname -r)/build
+
+KMAKE = $(MAKE) -C $(KDIR) M=$(CURDIR) \
+	$(if $(ARCH),ARCH=$(ARCH)) \
+	$(if $(CROSS_COMPILE),CROSS_COMPILE=$(CROSS_COMPILE)) \
+	$(if $(LLVM),LLVM=$(LLVM))
+
+.PHONY: all modules sparse checkpatch install clean help compile_commands.json
+
+all: modules
+
+modules:
+	$(KMAKE) modules
+
+sparse:
+	$(KMAKE) C=2 modules
+
+checkpatch:
+	$(KDIR)/scripts/checkpatch.pl --no-tree --strict --show-types -f $(wildcard *.c *.h)
+
+install: modules
+	$(KMAKE) INSTALL_MOD_PATH=$(INSTALL_MOD_PATH) modules_install
+
+compile_commands.json:
+	$(KMAKE) compile_commands.json
+
+clean:
+	$(KMAKE) clean
+
+help:
+	@sed -n '3,20p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
+endif

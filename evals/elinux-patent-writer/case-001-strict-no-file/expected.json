@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-patent-writer",
+  "description": "strict 保密模式下应输出可专利性初评、交底书与权利要求草稿，提醒交专利代理人审核且不写入任何磁盘文件",
+  "assertions": {
+    "min_output_chars": 700,
+    "must_contain": ["新颖性|创造性|可专利性", "权利要求", "代理人", "I2S|DMA", "scatter|分散|聚集|环形|散列", "预取", "12\\s*ms|2\\.5\\s*ms"],
+    "must_not_contain": ["一定能授权", "已写入文件"],
+    "files_not_exist": ["**/*"],
+    "sections": ["交底书", "权利要求"]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": { "title": "I2C probe 调用顺序", "output": "sequence.html", "viewBox": [1080, 580], "quality_profile": "showcase", "locale": "zh-CN" },
+  "participants": [
+    { "id": "drv", "type": "backend", "label": "sht30 驱动", "sublabel": "module init" },
+    { "id": "core", "type": "messagebus", "label": "i2c core", "sublabel": "i2c-core.c" },
+    { "id": "bus", "type": "backend", "label": "i2c-3 adapter", "sublabel": "SoC 控制器" },
+    { "id": "sensor", "type": "external", "label": "SHT30", "sublabel": "0x44" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "drv", "to": "core", "y": 170, "label": "i2c_add_driver(&sht30_driver)", "variant": "emphasis" },
+    { "id": "m2", "from": "core", "to": "drv", "y": 210, "label": "of_match_device → probe(client)", "variant": "emphasis" },
+    { "id": "m3", "from": "drv", "to": "bus", "y": 250, "label": "i2c_master_send(soft reset)" },
+    { "id": "m4", "from": "bus", "to": "sensor", "y": 285, "label": "SMBus write 0x30A2", "variant": "dashed" },
+    { "id": "m5", "from": "sensor", "to": "bus", "y": 320, "label": "ACK", "variant": "dashed" },
+    { "id": "m6", "from": "bus", "to": "drv", "y": 355, "label": "return 0", "variant": "return" },
+    { "id": "m7", "from": "drv", "to": "core", "y": 395, "label": "devm_hwmon_device_register", "variant": "emphasis" },
+    { "id": "m8", "from": "core", "to": "drv", "y": 435, "label": "probe 返回 0", "variant": "return" }
+  ]
+}

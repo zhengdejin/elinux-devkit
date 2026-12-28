@@ -1,0 +1,116 @@
+# =====================================================================
+# Embedded Linux AI Kit —— 项目上下文配置
+# 放在工程根目录，命名为 .embedded-kit.yaml
+# 可从本样例复制：cp .embedded-kit.yaml.example .embedded-kit.yaml
+# 也可通过 skills/el-project-context/scripts/detect_env.sh -w 自动生成初稿
+# 所有字段均可选；缺失字段由技能按"默认假设"处理，并在输出中声明
+# =====================================================================
+
+# 套件根目录（用于定位 shared/ 模板）。也可用环境变量 EL_KIT_ROOT 指定
+# 远程模式下此处填本地 Windows 套件路径；服务器部署路径填 build_host.kit_root
+kit_root: /opt/elinux-devkit
+
+# 本地芯片手册根目录（SoC 与外围器件的 TRM/Datasheet/Errata/TISCI/spec，子目录名见 shared/soc/README.md）
+# 文档本身不随套件分发；供 elinux-devkit:datasheet-lookup 子代理检索，远程模式按 build_host.path_map 换算
+chip_docs:
+  root: ~/chip-docs
+
+project:
+  name: smart-camera-v2
+  arch: arm64                       # arm64 | arm | riscv | x86_64 | mips
+  soc: am62a7                       # 具体 SoC 型号，用于加载 SoC 相关经验
+  board: am62a7-evb                 # 板级名称（对应 dts 文件名更佳）
+  kernel:
+    version: "6.12.65"               # 决定驱动 API 选择，务必准确
+    version_confirmed: true         # 版本经用户明确确认后才置 true；detect_env 自动探测写入时不带此标记
+    source_path: /work/kernel
+    build_path: /work/kernel        # 使用 O= 编译时填构建目录
+    vmlinux: /work/kernel/vmlinux   # 符号化使用，需带调试信息（CONFIG_DEBUG_INFO）
+    config: /work/kernel/.config
+    modules_path: /work/out/modules # 外部 .ko 所在目录，用于模块符号化
+    vendor_tree: true               # 是否为原厂 BSP 内核（非主线）
+  toolchain:
+    cross_compile: aarch64-linux-gnu-
+    llvm: false                     # 使用 LLVM=1 编译时设为 true
+  build_system: buildroot           # buildroot | yocto | openwrt | android | custom
+  rt_patch: false                   # 是否打了 PREEMPT_RT
+
+# 远程编译服务器（Windows 工作机 + Samba 源码 + SSH 编译时必填；本机 Linux 开发可整段省略）
+# 执行约定见 shared/remote-execution.md
+build_host:
+  ssh:
+    alias: devserver                # 推荐：~/.ssh/config 中的 Host 别名
+    # alias 缺省时使用以下连接参数：
+    host: 192.168.1.50
+    user: dev
+    port: 22
+  kit_root: /opt/elinux-devkit      # 套件在服务器上的部署路径（脚本从这里执行）
+  path_map:                         # Windows 本地路径 ↔ 服务器路径，可多条，最长前缀匹配
+    - local: "Z:/"                  # Samba 挂载点
+      remote: "/work"               # 服务器上对应的导出根
+
+# 开发板连接信息（可选；套件不内置任何 MCP，这里只保存你希望其它工具读取的连接参数）
+board_access:
+  serial:
+    device: /dev/ttyUSB0
+    baudrate: 1500000
+  ssh:
+    host: 192.168.1.100
+    user: root
+    port: 22
+  dangerous_ops_need_confirm: true  # 刷写、reboot、写 /dev/mem 等操作需人工确认
+
+# 代码审查
+review:
+  style: upstream                   # upstream | vendor | custom
+  extra_rules: shared/coding-style.md
+  static_tools: [checkpatch, sparse, smatch, coccinelle]
+  severity_threshold: minor         # 低于此级别的问题折叠显示：critical|major|minor|suggestion
+
+# 故障分析
+bug_analysis:
+  log_dirs: [/work/logs]            # 常用日志存放目录
+  pstore: ramoops                   # ramoops | mtdoops | none
+  extra_symbol_files: []            # 额外的带符号 ELF（如 TEE、固件）
+
+# 性能优化
+optimize:
+  targets:                          # 量化目标，用于判定优化是否达标
+    boot_to_shell_ms: 3000
+    irq_latency_us_p99: 50
+    mem_free_min_mb: 64
+
+# 专利撰写
+patent:
+  applicant: "XX科技有限公司"
+  jurisdiction: CN                  # CN | US | EP | PCT
+  claim_style: cn                   # cn：中国撰写习惯；us：美式
+
+# 面试设计
+interview:
+  team_focus: [driver, bsp, performance]
+  default_level: mid                # junior | mid | senior | expert
+  duration_minutes: 60
+
+# 输出偏好
+# 非代码产物（报告、手册、图/deck、评分记录等）统一写入项目根 eldk-output/，按用途分子目录；见 shared/output-layout.md
+output:
+  language: zh-CN                   # zh-CN | en
+  detail_level: detailed            # brief | detailed
+  code_comment_language: en         # 驱动代码注释语言，上游提交建议 en
+  visual_report: ask                # ask | always | never —— W1/W2/W3 收尾是否做 archify 一页报告（el-router 读取）
+
+# 保密
+confidentiality:
+  patent_mode: strict               # strict：专利内容不写入任何文件缓存，除非用户明确要求
+  redact_in_reports: [ip, serial_number, customer_name]
+
+# 自动 Loop 与内网隔离控制
+automation:
+  offline_mode: true                # 内网无外网环境：强制禁用外部更新检查与在线检索
+  export_approval_required: true    # 导出到外部环境必须走人工审批；自动 Loop 终态仅限内网就绪包
+  max_retries:
+    driver_build: 3                 # Loop-1：驱动构建与静态检查最大自动修复轮次
+    w1_review_rollback: 2           # Loop-2：W1 修复审查红线（Critical/Major/静态门禁）回退最大轮次
+    deck_overflow: 2                # Loop-3：1920×1080 翻页报告溢出自动拆页轮次
+    same_error_abort: 2             # 连续 N 轮出现相同错误签名则提前熔断转人工

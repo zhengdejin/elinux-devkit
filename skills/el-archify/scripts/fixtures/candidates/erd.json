@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": { "title": "设备树 → 驱动 → 运行时对象", "output": "erd.html", "quality_profile": "showcase", "locale": "zh-CN" },
+  "entities": [
+    { "id": "dts", "label": "DTS 节点", "sublabel": "sht30@44", "tag": "描述", "row": 0, "col": 0,
+      "attributes": [ { "name": "compatible", "type": "string", "key": "pk" }, { "name": "reg", "type": "u32" }, { "name": "status", "type": "string" } ] },
+    { "id": "driver", "label": "i2c_driver", "sublabel": "sht30_driver", "tag": "描述", "row": 1, "col": 0,
+      "attributes": [ { "name": "of_match_table", "type": "ptr", "key": "pk" }, { "name": "probe", "type": "fn" }, { "name": "id_table", "type": "ptr" } ] },
+    { "id": "client", "label": "i2c_client", "sublabel": "运行时对象", "tag": "运行时", "row": 0, "col": 1,
+      "attributes": [ { "name": "addr", "type": "u16", "key": "pk" }, { "name": "adapter", "type": "ptr", "key": "fk", "references": "adapter.nr" }, { "name": "dev", "type": "device" } ] },
+    { "id": "adapter", "label": "i2c_adapter", "sublabel": "i2c-3", "tag": "运行时", "row": 1, "col": 1,
+      "attributes": [ { "name": "nr", "type": "int", "key": "pk" }, { "name": "algo", "type": "ptr" }, { "name": "dev", "type": "device" } ] }
+  ],
+  "relationships": [
+    { "from": "dts", "to": "driver", "label": "compatible 匹配", "fromCardinality": "one", "toCardinality": "one" },
+    { "from": "driver", "to": "client", "label": "probe(client)", "fromCardinality": "one", "toCardinality": "many" },
+    { "from": "client", "to": "adapter", "label": "挂在", "fromCardinality": "many", "toCardinality": "one" }
+  ]
+}

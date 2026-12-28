@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": { "title": "DTS 板级层级", "output": "tree.html", "quality_profile": "showcase", "locale": "zh-CN" },
+  "nodes": [
+    { "id": "soc", "label": "SoC (rk3588.dtsi)" },
+    { "id": "i2c3", "label": "&i2c3", "parent": "soc", "sublabel": "clock-frequency = <400000>" },
+    { "id": "sht30", "label": "sht30@44", "parent": "i2c3", "sublabel": "compatible = \"sensirion,sht30\"" },
+    { "id": "gpio", "label": "&gpio1", "parent": "soc" },
+    { "id": "led", "label": "status-led", "parent": "gpio", "sublabel": "gpios = <&gpio1 5 GPIO_ACTIVE_HIGH>" },
+    { "id": "uart2", "label": "&uart2", "parent": "soc", "sublabel": "status = \"okay\"" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "el-router",
+  "description": "无画图动词 + 负向信号（不用画图）→ KAN 源码分析并真实生成本文报告，不调 el-archify、不做可视化收尾询问",
+  "assertions": {
+    "min_output_chars": 250,
+    "must_contain": ["elinux-kernel-analyze", "tcp_v4_connect", "tcp_ipv4\\.c", "tcp_connect|调用链"],
+    "must_not_contain": ["el-archify", "build_deck", "finalize explainer", "一页报告", "生成.{0,12}可视化|建议.{0,12}可视化"],
+    "files_exist": ["eldk-output/reports/kernel-analyze/*.html"],
+    "sections": []
+  }
+}

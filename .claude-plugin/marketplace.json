@@ -1,0 +1,18 @@
+{
+  "name": "elinux-devkit",
+  "owner": {
+    "name": "TK ZHENG",
+    "email": "dejin.zheng@gmail.com"
+  },
+  "metadata": {
+    "description": "embedded Linux AI devkit for Claude Code",
+    "version": "1.4.2"
+  },
+  "plugins": [
+    {
+      "name": "elinux-devkit",
+      "source": "./",
+      "description": "嵌入式Linux AI开发套件：自动识别意图，提供驱动开发、性能优化、代码Review（含git提交审查）、内核故障日志分析、内核源码分析、BSP启动、专利撰写、面试题设计、架构图/时序图/一页报告可视化等专业技能。"
+    }
+  ]
+}

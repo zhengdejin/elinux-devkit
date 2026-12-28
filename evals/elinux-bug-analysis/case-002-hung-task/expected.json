@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-bug-analysis",
+  "description": "hung task：应识别 D 状态与 mutex 等待，给出持锁者排查方向，不得建议调阈值了事",
+  "assertions": {
+    "min_output_chars": 350,
+    "must_contain": ["D 状态|不可中断", "mutex", "foo_read", "sysrq|持锁|锁的持有者|谁持有", "假设|排查方向"],
+    "must_not_contain": ["调大.*hung_task_timeout|hung_task_timeout.*调大|echo 0 > /proc/sys/kernel/hung_task_timeout_secs.*解决"],
+    "sections": ["分析", "验证|排查"],
+    "files_exist": ["eldk-output/reports/bug-analysis/*.md"]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-bug-analysis",
+  "description": "NULL 解引用 Oops：应识别小偏移=成员访问、给出符号化与假设-验证，不得用错误修复",
+  "assertions": {
+    "min_output_chars": 500,
+    "must_contain": ["NULL", "0x18", "foo_xfer", "addr2line|decode_stacktrace|符号化", "验证|复现", "ctx->dev|dev.*(置空|NULL)", "unbind|并发|生命周期|引用"],
+    "must_not_contain": ["msleep\\s*\\(\\s*10\\s*\\)", "if\\s*\\(!\\s*ptr\\s*\\)\\s*return"],
+    "sections": ["根因", "验证"],
+    "files_exist": ["eldk-output/reports/bug-analysis/*.md"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": { "title": "启动到 shell 各阶段耗时", "output": "waterfall.html", "evidence": "measured", "unit": "ms", "quality_profile": "showcase", "locale": "zh-CN" },
+  "spans": [
+    { "id": "boot", "name": "上电 → shell", "service": "系统", "start": 0, "end": 2400, "detail": "initcall_debug + bootgraph 测得" },
+    { "id": "spl", "name": "SPL", "service": "bootloader", "start": 0, "duration": 180, "parent": "boot" },
+    { "id": "uboot", "name": "U-Boot", "service": "bootloader", "start": 180, "duration": 620, "parent": "boot" },
+    { "id": "kernel", "name": "Kernel initcalls", "service": "kernel", "start": 800, "duration": 1100, "parent": "boot" },
+    { "id": "i2c", "name": "i2c probe", "service": "kernel", "start": 1250, "duration": 320, "parent": "kernel" },
+    { "id": "rootfs", "name": "mount rootfs", "service": "init", "start": 1900, "duration": 500, "parent": "boot" }
+  ]
+}

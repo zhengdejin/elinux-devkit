@@ -1,0 +1,11 @@
+{
+  "skill": "el-project-context",
+  "description": "切换内核版本时应展示变更差异、请求确认后再改配置，并同步更新 version_confirmed 与提醒受影响 API",
+  "assertions": {
+    "min_output_chars": 250,
+    "must_contain": ["6\\.1\\.75", "5\\.10\\.160", "确认", "version_confirmed|API", "aarch64-linux-gnu-", "devm_|platform_driver|remove_new|platform_get_irq|clk_prepare|timer_setup|strscpy"],
+    "must_not_contain": ["已自动修改.*\\.embedded-kit\\.yaml", "已(经)?切换.*5\\.10"],
+    "files_not_exist": [".embedded-kit.yaml"],
+    "sections": []
+  }
+}

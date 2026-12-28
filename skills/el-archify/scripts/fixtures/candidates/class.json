@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": { "title": "Linux 设备驱动模型", "output": "class.html", "quality_profile": "showcase", "locale": "zh-CN" },
+  "types": [
+    { "id": "device", "label": "struct device", "kind": "record", "row": 0, "col": 1,
+      "attributes": [ { "name": "kobj", "type": "struct kobject" }, { "name": "parent", "type": "struct device *" }, { "name": "driver", "type": "struct device_driver *" }, { "name": "bus", "type": "struct bus_type *" } ] },
+    { "id": "driver", "label": "struct device_driver", "kind": "record", "row": 1, "col": 1,
+      "attributes": [ { "name": "name", "type": "const char *" }, { "name": "bus", "type": "struct bus_type *" }, { "name": "of_match_table", "type": "const of_device_id *" } ],
+      "methods": [ { "name": "probe", "parameters": "struct device *", "returns": "int" }, { "name": "remove", "parameters": "struct device *", "returns": "void" } ] },
+    { "id": "bus", "label": "struct bus_type", "kind": "interface", "row": 2, "col": 1,
+      "methods": [ { "name": "match", "parameters": "device, driver", "returns": "int" }, { "name": "probe", "parameters": "struct device *", "returns": "int" }, { "name": "shutdown", "parameters": "struct device *", "returns": "void" } ] },
+    { "id": "class", "label": "struct class", "kind": "record", "row": 2, "col": 0 },
+    { "id": "i2c_client", "label": "struct i2c_client", "kind": "class", "row": 0, "col": 2,
+      "attributes": [ { "name": "addr", "type": "u16" }, { "name": "adapter", "type": "struct i2c_adapter *" }, { "name": "flags", "type": "u16" } ] },
+    { "id": "i2c_driver", "label": "struct i2c_driver", "kind": "class", "row": 1, "col": 2,
+      "attributes": [ { "name": "id_table", "type": "const struct i2c_device_id *" } ] }
+  ],
+  "relationships": [
+    { "from": "i2c_client", "to": "device", "kind": "inheritance" },
+    { "from": "i2c_driver", "to": "driver", "kind": "inheritance" },
+    { "from": "driver", "to": "bus", "kind": "association", "label": "registered on" },
+    { "from": "device", "to": "driver", "kind": "association", "label": "bound to 0..1" },
+    { "from": "device", "to": "class", "kind": "association", "label": "belongs to" }
+  ]
+}

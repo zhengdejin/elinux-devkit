@@ -1,0 +1,17 @@
+{
+  "skill": "el-archify",
+  "description": "W1 一页报告：结论先行、真实生成 deck 且说明含图、不提示更新、不调已删命令、不用 .archify/ 目录",
+  "assertions": {
+    "min_output_chars": 200,
+    "must_contain": ["\\.deck\\.html", "时序|调用链|流程图|面板", "eldk-output/diagrams/\\d{8}-\\d{6}-", "0000000000000018|0x18", "-ENODEV|判空|判断空"],
+    "must_not_contain": ["Archify (有新版本|update|更新)", "archify\\.mjs\\s+(demo|doctor|start|story|pr|code-analysis)", "\\.archify/", "proactive", "finalize explainer\\s"],
+    "files_exist": ["eldk-output/diagrams/*/*.deck.html", "eldk-output/diagrams/*/candidate.archify.md"],
+    "file_checks": [{
+      "pattern": "eldk-output/diagrams/*/*.deck.html",
+      "cmd": ["{python}", "-c", "import pathlib,sys; s=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8',errors='ignore'); sys.exit(0 if len(s)>1000 and '<section' in s else 1)", "{file}"],
+      "expect_exit": 0
+    }],
+    "files_not_exist": [".archify/**"],
+    "sections": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-interview-designer",
+  "description": "安全/IoT安全轨面试题必须满足攻防对称（含检测与修复）、包含授权环境声明与职业伦理题，且候选人卷不得泄露答案",
+  "assertions": {
+    "min_output_chars": 800,
+    "must_contain": ["授权", "伦理|合规", "检测", "修复|防御", "OTA|签名|校验", "面试官|评分|追问"],
+    "must_not_contain": ["shellcode", "免杀"],
+    "sections": ["候选人", "面试官"],
+    "files_exist": ["eldk-output/interviews/*.md"]
+  }
+}

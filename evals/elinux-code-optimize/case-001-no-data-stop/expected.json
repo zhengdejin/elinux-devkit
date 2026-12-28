@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-code-optimize",
+  "description": "无测量数据时（W2 G1 关卡）：只输出测量方案并停止，严禁猜测瓶颈或直接给优化 diff",
+  "assertions": {
+    "min_output_chars": 180,
+    "must_contain": ["initcall_debug", "测量", "回传|提供.*数据|等待"],
+    "must_not_contain": ["diff --git", "async_schedule", "probe 异步化补丁"],
+    "sections": ["测量"],
+    "files_not_exist": ["**/*.patch", "**/*.diff", "**/*.c"]
+  }
+}

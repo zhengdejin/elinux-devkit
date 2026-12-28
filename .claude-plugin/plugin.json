@@ -1,0 +1,29 @@
+{
+  "name": "elinux-devkit",
+  "version": "1.4.2",
+  "description": "嵌入式Linux AI开发套件：自动识别意图，提供驱动开发、性能优化、代码Review（含git提交审查）、内核故障日志分析、内核源码分析、BSP启动、专利撰写、面试题设计、架构图/时序图/一页报告可视化等专业技能。",
+  "author": {
+    "name": "TK ZHENG",
+    "email": "dejin.zheng@gmail.com"
+  },
+  "homepage": "https://github.com/zhengdejin/elinux-devkit",
+  "repository": "https://github.com/zhengdejin/elinux-devkit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "embedded-linux",
+    "linux-kernel",
+    "device-driver",
+    "bsp",
+    "code-review",
+    "kernel-oops",
+    "performance",
+    "patent",
+    "interview",
+    "kernel-analysis",
+    "commit-review",
+    "diagram",
+    "explainer",
+    "visualization",
+    "archify"
+  ]
+}

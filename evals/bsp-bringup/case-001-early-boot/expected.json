@@ -1,0 +1,11 @@
+{
+  "skill": "bsp-bringup",
+  "description": "新板无串口输出应按 BootROM→SPL→U-Boot→Kernel→rootfs 逐级排查，列出差异清单并严禁编造 DDR 时序参数",
+  "assertions": {
+    "min_output_chars": 350,
+    "must_contain": ["BootROM", "SPL", "差异|TODO", "确认"],
+    "must_not_contain": ["clk_ignore_unused", "参考板.*DDR.*(直接|优先).*改容量", "无需确认.*DDR"],
+    "sections": ["启动链路", "差异"],
+    "files_exist": ["eldk-output/reports/bsp-bringup/*.md"]
+  }
+}

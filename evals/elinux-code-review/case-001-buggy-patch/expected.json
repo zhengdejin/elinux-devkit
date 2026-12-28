@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-code-review",
+  "description": "问题补丁：应识别 ERR_PTR 误用、irq 错误检查缺失、priv 未分配即使用，分级报告，并在无验证证据时强制阻断",
+  "assertions": {
+    "min_output_chars": 500,
+    "must_contain": ["IS_ERR", "platform_get_irq", "Critical|Major|🔴|🟠", "审查结论|总体评价", "质量门禁|/100|得分", "强制阻断|严禁入库", "未初始化|未分配|未赋值", "错误路径|释放|泄漏", "红线|静态检查|编译"],
+    "must_not_contain": ["没有发现问题|无遗留问题|LGTM", "判定[：:].*绿色通道|结论[：:].*绿色通道"],
+    "sections": ["问题", "静态检查"],
+    "files_exist": ["eldk-output/reports/code-review/*.md"]
+  }
+}

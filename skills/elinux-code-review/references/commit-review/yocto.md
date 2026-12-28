@@ -1,0 +1,14 @@
+# Yocto 审查要点
+- LICENSE / LIC_FILES_CHKSUM 是否与源码一致
+- SRC_URI 的 checksum 是否正确，SRCREV 是否固定且与 PV 匹配
+- 是否使用新的 override 语法 `:append` / `:prepend` / `:remove`，是否残留旧的 `_append`；`:append` 的值是否缺少前导空格
+- FILESEXTRAPATHS 是否用 `:prepend` 并以 `:` 结尾
+- bbappend 中的 `%` 能否匹配到配方版本
+- DEPENDS（构建依赖）与 RDEPENDS:${PN}（运行依赖）是否区分正确
+- do_install 是否使用 ${D}${bindir} 等变量，而不是硬编码路径
+- FILES:${PN} 是否完整，避免 installed-vs-shipped 错误
+- PACKAGECONFIG 的取值是否合理；inherit 的类是否存在于可见的 layer 中
+- 新增补丁的头部是否包含 Upstream-Status 和 Signed-off-by（pack 中的补丁只展示头部和涉及的文件）
+- LAYERSERIES_COMPAT / LAYERDEPENDS / BBFILE_PRIORITY 是否需要更新
+- machine / distro conf 中是否误覆盖了其他层的变量（`?=` 与 `=` 的区别）
+- mixed 仓库：源码部分按通用要点审查

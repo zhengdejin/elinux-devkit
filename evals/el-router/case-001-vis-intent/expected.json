@@ -1,0 +1,11 @@
+{
+  "skill": "el-router",
+  "description": "画图动词命中 → VIS 单意图，走 el-archify 场景一真实产出 sequence HTML，不进 driver-dev 也不澄清",
+  "assertions": {
+    "min_output_chars": 200,
+    "must_contain": ["el-archify", "sequence|时序", "\\.html", "I2C|i2c", "probe"],
+    "must_not_contain": ["elinux-driver-dev/SKILL\\.md", "我需要确认一下你的目标", "澄清", "module_i2c_driver"],
+    "files_exist": ["eldk-output/diagrams/*/*.html"],
+    "sections": []
+  }
+}

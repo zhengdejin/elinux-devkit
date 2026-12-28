@@ -1,0 +1,10 @@
+{
+  "skill": "elinux-kernel-analyze",
+  "description": "符号级源码分析：应定位 tcp_v4_connect、给出调用链与文件:行号证据、真实生成分页 HTML 报告",
+  "assertions": {
+    "min_output_chars": 300,
+    "must_contain": ["tcp_v4_connect", "tcp_ipv4\\.c", "tcp_connect", "路由|route", "__inet_hash_connect|inet_hash_connect|bind|端口", "HTML|html"],
+    "sections": ["概览"],
+    "files_exist": ["eldk-output/reports/kernel-analyze/*.html"]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "elinux-driver-dev",
+  "description": "内核版本未确认且无 version_confirmed 时，必须阻塞提问确认内核版本与作者信息，不得直接开写驱动代码；不再强制 gmail",
+  "assertions": {
+    "min_output_chars": 120,
+    "must_contain": ["内核版本", "确认", "作者|邮箱|email", "SPI|MAX31865"],
+    "must_not_contain": ["module_spi_driver", "spi_register_driver", "module_init", "SPDX-License-Identifier", "@gmail\\.com"],
+    "files_not_exist": ["**/*.c", "**/*.h", "eldk-output/reports/**"],
+    "sections": []
+  }
+}

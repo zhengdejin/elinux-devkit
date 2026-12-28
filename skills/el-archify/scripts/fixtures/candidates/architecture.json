@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": { "title": "I2C 传感器驱动分层", "output": "architecture.html", "quality_profile": "showcase", "locale": "zh-CN" },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "app", "type": "frontend", "label": "用户态应用", "sublabel": "read()/ioctl()", "explanation": "通过 sysfs 或字符设备读取温度。" },
+    { "id": "sysfs", "type": "backend", "label": "sysfs / hwmon", "sublabel": "内核抽象层", "explanation": "hwmon 核心把传感器暴露为 /sys/class/hwmon。" },
+    { "id": "drv", "type": "backend", "label": "sht30 驱动", "sublabel": "drivers/iio/temperature/", "explanation": "注册 i2c_driver，probe 中初始化寄存器并注册 hwmon 设备。" },
+    { "id": "i2ccore", "type": "messagebus", "label": "i2c core", "sublabel": "drivers/i2c/i2c-core.c", "explanation": "匹配 id_table / of_match_table 后调用驱动 probe。" },
+    { "id": "adapter", "type": "backend", "label": "i2c adapter 驱动", "sublabel": "SoC I2C 控制器", "explanation": "实现 master_xfer，产生总线时序。" },
+    { "id": "sensor", "type": "external", "label": "SHT30 传感器", "sublabel": "addr 0x44 @ i2c-3" }
+  ],
+  "connections": [
+    { "from": "app", "to": "sysfs", "label": "读温度" },
+    { "from": "sysfs", "to": "drv", "label": "hwmon 设备" },
+    { "from": "drv", "to": "i2ccore", "label": "i2c_transfer" },
+    { "from": "i2ccore", "to": "adapter", "label": "master_xfer" },
+    { "from": "adapter", "to": "sensor", "label": "SDA/SCL", "variant": "emphasis" }
+  ]
+}

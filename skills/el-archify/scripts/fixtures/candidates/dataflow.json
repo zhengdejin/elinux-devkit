@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": { "title": "摄像头采集数据流", "output": "dataflow.html", "viewBox": [1000, 560], "quality_profile": "showcase", "locale": "zh-CN" },
+  "stages": [ { "label": "采集" }, { "label": "处理" }, { "label": "编码" }, { "label": "输出" } ],
+  "nodes": [
+    { "id": "sensor", "type": "external", "label": "MIPI sensor", "sublabel": "raw12 1920x1080", "stage": 0, "row": 1 },
+    { "id": "csi", "type": "backend", "label": "CSI-2 receiver", "sublabel": "drivers/media/platform", "stage": 0, "row": 2 },
+    { "id": "isp", "type": "backend", "label": "ISP", "sublabel": "demosaic / 3A", "stage": 1, "row": 1 },
+    { "id": "enc", "type": "backend", "label": "H.264 编码器", "sublabel": "vendor", "stage": 2, "row": 1 },
+    { "id": "v4l2", "type": "frontend", "label": "V4L2 队列", "sublabel": "vb2", "stage": 3, "row": 1 },
+    { "id": "app", "type": "frontend", "label": "应用", "sublabel": "VIDIOC_DQBUF", "stage": 3, "row": 2 }
+  ],
+  "flows": [
+    { "id": "f1", "from": "sensor", "to": "csi", "label": "4-lane MIPI", "variant": "emphasis", "labelDy": -57, "payload": { "summary": "RAW12 1920x1080 @30fps", "contentType": "image/x-raw" } },
+    { "id": "f2", "from": "csi", "to": "isp", "label": "dma", "payload": { "summary": "RAW → YUV", "contentType": "image/x-raw" } },
+    { "id": "f3", "from": "isp", "to": "enc", "label": "YUV420", "payload": { "summary": "NV12 两平面", "contentType": "video/x-raw" } },
+    { "id": "f4", "from": "enc", "to": "v4l2", "label": "bitstream", "payload": { "summary": "H.264 码流", "contentType": "video/h264" } },
+    { "id": "f5", "from": "v4l2", "to": "app", "label": "mmap", "labelDy": 25, "payload": { "summary": "30fps 已编码帧", "contentType": "video/h264" } }
+  ]
+}
