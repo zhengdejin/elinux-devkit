@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="elinux-devkit 1.4.2 官方用户手册：安装、配置、11 个技能、W1-W6 工作流、质量门禁、共享脚本与远程执行。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>elinux-devkit 1.4.2 用户手册</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eef3f8; --paper:#ffffff; --paper-soft:#f7fafc; --text:#172536; --muted:#5d7084;
+  --line:#d7e2ec; --line-soft:#e9eff5; --brand:#134e78; --brand-2:#0b7a75; --accent:#d97706;
+  --link:#0d6d72; --code-bg:#0c1825; --code-text:#dceaf5; --code-head:#142a3e; --code-border:#274359;
+  --inline-code:#a52a2a; --inline-bg:#f4f6f8;
+  --nav-bg:#0c2236; --nav-bg-2:#0d2a42; --nav-text:#d1dfec; --nav-muted:#8da5ba; --nav-line:#23445d;
+  --nav-active:#ffffff; --nav-active-bg:#175374; --nav-accent:#49c7c1;
+  --tip-bg:#edf8f8; --tip-border:#0ea5a3; --tip-text:#17464a;
+  --shadow:0 15px 45px rgba(28,58,87,.10); --shadow-soft:0 4px 16px rgba(28,58,87,.08);
+  --header-h:64px; --sidebar-w:320px;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1622; --paper:#111f2d; --paper-soft:#162a3b; --text:#dce8f2; --muted:#97adbf;
+  --line:#2a4357; --line-soft:#20384b; --brand:#65c7dc; --brand-2:#5bd4c6; --accent:#f1b24a;
+  --link:#68d2d0; --inline-code:#ffb4a8; --inline-bg:#203447;
+  --nav-bg:#081827; --nav-bg-2:#0b2235; --nav-text:#d3e2ee; --nav-muted:#8faabd; --nav-line:#244159;
+  --nav-active:#ffffff; --nav-active-bg:#15506d; --nav-accent:#66ddd1;
+  --tip-bg:#102d35; --tip-border:#3cc2be; --tip-text:#c5f2ed;
+  --shadow:0 18px 55px rgba(0,0,0,.28); --shadow-soft:0 4px 16px rgba(0,0,0,.20);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 22px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;font-size:16px;line-height:1.78;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit}
+button{cursor:pointer}
+::selection{background:#b7e7e0;color:#08252a}
+
+/* top bar */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--header-h);z-index:100;display:flex;align-items:center;gap:16px;padding:0 22px;background:rgba(8,27,43,.96);color:#fff;border-bottom:1px solid rgba(255,255,255,.09);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:11px;white-space:nowrap;color:#fff;font-weight:650;letter-spacing:.2px}
+.brand-logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#32b8b1,#3f80d6);font-family:Consolas,monospace;font-weight:800;font-size:13px;color:#061a27;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.brand small{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:999px;background:rgba(86,215,207,.16);color:#86e4dd;font-weight:600;font-size:12px;letter-spacing:.2px}
+.top-spacer{flex:1}
+.search-wrap{position:relative;width:min(310px,29vw)}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#8fb3c8;pointer-events:none}
+#toc-search{width:100%;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.075);color:#eff8ff;padding:0 38px 0 37px;outline:none;font-size:13.5px;transition:.2s}
+#toc-search::placeholder{color:#a0bdcf}
+#toc-search:focus{border-color:#4bbbc1;background:rgba(255,255,255,.12);box-shadow:0 0 0 3px rgba(75,187,193,.14)}
+#clear-search{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:#9cbacd;display:none;font-size:17px;line-height:1}
+#clear-search:hover{background:rgba(255,255,255,.1);color:#fff}
+.top-btn{height:36px;border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.06);color:#dcebf6;padding:0 11px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.top-btn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.24)}
+.top-btn svg{width:15px;height:15px}
+#menu-btn{display:none;width:38px;padding:0;justify-content:center}
+#progress{position:fixed;top:var(--header-h);left:0;height:3px;width:0;background:linear-gradient(90deg,#30bdb5,#6ab8f7);z-index:110;box-shadow:0 0 10px rgba(48,189,181,.5)}
+
+/* sidebar */
+.sidebar{position:fixed;top:var(--header-h);bottom:0;left:0;width:var(--sidebar-w);background:linear-gradient(180deg,var(--nav-bg),var(--nav-bg-2));color:var(--nav-text);z-index:90;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#31536c transparent;padding:24px 15px 60px;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar-label{font-size:11px;letter-spacing:1.8px;color:#6e96b1;font-weight:700;padding:0 13px 11px;text-transform:uppercase}
+.nav-group{margin:2px 0}
+.nav-row{display:flex;align-items:stretch;gap:0;border-radius:9px}
+.nav-row:hover{background:rgba(255,255,255,.055)}
+.nav-link{display:block;color:var(--nav-text);font-size:13.4px;line-height:1.48;text-decoration:none!important;padding:8px 10px;border-radius:8px;transition:.15s}
+.nav-main{flex:1;padding-left:12px}
+.nav-caret{width:29px;border:0;background:transparent;color:var(--nav-muted);font-size:18px;line-height:1;border-radius:7px;padding:0}
+.nav-caret:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav-caret[aria-expanded="true"]{transform:rotate(180deg)}
+.nav-group.active-group>.nav-row{background:linear-gradient(90deg,var(--nav-active-bg),rgba(23,83,116,.30))}
+.nav-group.active-group>.nav-row .nav-main{color:var(--nav-active);font-weight:650;box-shadow:inset 3px 0 0 var(--nav-accent)}
+.nav-sub{list-style:none;margin:2px 0 4px 12px;padding:1px 0 1px 13px;border-left:1px solid var(--nav-line)}
+.nav-sub-link{font-size:12.35px;color:var(--nav-muted);padding:5px 9px;line-height:1.45}
+.nav-sub-link:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-sub-link.active{color:var(--nav-accent);font-weight:600;background:rgba(73,199,193,.08)}
+.nav-main.active{color:#fff}
+.no-results{display:none;padding:22px 13px;color:#8fa9bd;font-size:13px}
+.sidebar-foot{margin:26px 10px 0;padding-top:17px;border-top:1px solid rgba(255,255,255,.09);color:#7697af;font-size:11.5px;line-height:1.65}
+.sidebar-foot strong{color:#a7c3d7;font-weight:600}
+.overlay{position:fixed;inset:var(--header-h) 0 0 0;background:rgba(4,16,28,.55);z-index:85;display:none;backdrop-filter:blur(2px)}
+
+/* main */
+.main{margin-left:var(--sidebar-w);padding:calc(var(--header-h) + 30px) clamp(20px,4vw,54px) 70px;min-width:0}
+.content{max-width:1080px;margin:0 auto}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:52px 52px 40px;color:#edf8ff;background:radial-gradient(circle at 91% 10%,rgba(63,218,203,.29),transparent 31%),radial-gradient(circle at 3% 100%,rgba(71,140,220,.28),transparent 36%),linear-gradient(135deg,#0b2036 0%,#0f3752 55%,#0b5960 100%);box-shadow:0 22px 55px rgba(11,43,67,.22);isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom right,transparent 0,#000 42%,transparent 90%);z-index:-1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;font-size:11.5px;font-weight:750;letter-spacing:2px;text-transform:uppercase;color:#79ddd5}
+.eyebrow:before{content:"";width:23px;height:1px;background:#5fccc4}
+.hero h1{margin:0;font-size:clamp(34px,5vw,58px);line-height:1.16;letter-spacing:-1.2px;font-weight:760;color:#fff;max-width:760px}
+.hero .lead{max-width:760px;margin:17px 0 22px;font-size:16px;line-height:1.8;color:#c6dce9}
+.hero-badges{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:29px}
+.hero-badge{border:1px solid rgba(133,229,222,.25);background:rgba(7,25,42,.28);border-radius:999px;padding:5px 12px;color:#bfe4ec;font-size:12px;line-height:1.45}
+.hero-badge strong{color:#fff;font-weight:650}
+.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:relative}
+.meta-card{border:1px solid rgba(177,225,235,.16);background:rgba(6,25,41,.26);border-radius:13px;padding:11px 15px;min-width:0}
+.meta-card:first-child{grid-column:1/-1}
+.meta-label{display:block;font-size:10.5px;color:#89b8ca;letter-spacing:1px;margin-bottom:2px;font-weight:600}
+.meta-value{font-size:13px;color:#d9edf6;line-height:1.6;overflow-wrap:anywhere}
+.meta-value code{background:rgba(255,255,255,.08);color:#e6fcff;border-color:rgba(255,255,255,.1)}
+
+.paper{margin-top:22px;background:var(--paper);border:1px solid var(--line-soft);border-radius:22px;box-shadow:var(--shadow);padding:43px 50px 50px;overflow-wrap:anywhere}
+article{font-size:15.4px;line-height:1.86}
+article>blockquote:first-child{margin-top:0}
+article h2{margin:2.65em 0 .8em;padding-top:1.15em;border-top:1px solid var(--line);font-size:25px;line-height:1.34;letter-spacing:-.3px;color:var(--brand);font-weight:730;scroll-margin-top:calc(var(--header-h) + 22px)}
+article h2:first-of-type{margin-top:0;padding-top:0;border-top:0}
+article h3{margin:1.75em 0 .55em;font-size:18.2px;line-height:1.45;color:var(--text);font-weight:700;letter-spacing:-.1px;scroll-margin-top:calc(var(--header-h) + 20px)}
+.heading-link{opacity:0;margin-left:8px;color:var(--muted);font-weight:400;font-size:.68em;text-decoration:none!important;transition:.15s}
+h2:hover .heading-link,h3:hover .heading-link,.heading-link:focus{opacity:.65}
+article p{margin:.6em 0 .9em}
+article strong{font-weight:700;color:var(--text)}
+article a{overflow-wrap:anywhere}
+article ul,article ol{padding-left:1.55em;margin:.45em 0 1em}
+article li{margin:.24em 0}
+article li>p{margin:.25em 0}
+article hr{border:0;height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:34px 0}
+blockquote{margin:1.25em 0;padding:15px 19px 15px 20px;border-left:4px solid var(--tip-border);background:var(--tip-bg);color:var(--tip-text);border-radius:0 11px 11px 0;font-size:14.4px;line-height:1.76}
+blockquote p{margin:0}
+code{font-family:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;font-size:.9em}
+:not(pre)>code{background:var(--inline-bg);color:var(--inline-code);border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+pre{margin:0;padding:17px 18px 18px;overflow:auto;background:var(--code-bg);color:var(--code-text);font-size:13px;line-height:1.65;tab-size:2;-webkit-overflow-scrolling:touch}
+pre code{font-size:inherit;display:block;min-width:max-content}
+.code-card{margin:15px 0 19px;border-radius:11px;overflow:hidden;border:1px solid var(--code-border);background:var(--code-bg);box-shadow:0 5px 16px rgba(6,25,43,.12)}
+.code-head{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 9px 0 14px;background:var(--code-head);border-bottom:1px solid var(--code-border)}
+.code-lang{font-size:10.4px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:#8faec5}
+.copy-btn{border:1px solid rgba(192,219,234,.16);border-radius:6px;background:rgba(255,255,255,.045);color:#b9cfdf;font-size:11.3px;padding:3px 9px;line-height:1.4}
+.copy-btn:hover{background:rgba(86,216,205,.16);color:#d9fffb;border-color:rgba(86,216,205,.35)}
+.copy-btn.copied{color:#7af1de;border-color:rgba(122,241,222,.35)}
+.table-scroll{margin:15px 0 20px;overflow-x:auto;border:1px solid var(--line);border-radius:11px;box-shadow:0 2px 8px rgba(25,50,80,.035)}
+table{width:100%;border-collapse:collapse;border-spacing:0;font-size:13.5px;line-height:1.63;background:var(--paper)}
+thead{display:table-header-group}
+th{background:linear-gradient(180deg,#163f61,#123754);color:#f3f9fd;text-align:left;font-weight:650;padding:10px 12px;border:0;border-right:1px solid rgba(255,255,255,.09);vertical-align:middle;white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line-soft);border-right:1px solid var(--line-soft);vertical-align:top;color:var(--text)}
+th:last-child,td:last-child{border-right:0}
+tbody tr:nth-child(even){background:var(--paper-soft)}
+tbody tr:hover{background:rgba(14,133,133,.055)}
+td code{white-space:normal}
+td strong{font-weight:650}
+article>p:last-child{color:var(--muted);font-size:13.4px}
+.warn{color:var(--accent)}
+
+.back-top{position:fixed;right:24px;bottom:24px;width:43px;height:43px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--brand);box-shadow:var(--shadow-soft);z-index:70;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(10px);transition:.2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+.back-top:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.back-top svg{width:19px;height:19px}
+
+@media(max-width:1180px){
+  .topbar{gap:10px;padding:0 15px}.brand small{display:none}
+  .top-btn .label{display:none}
+  #menu-btn{display:inline-flex}
+  .sidebar{transform:translateX(-102%);transition:transform .23s ease;box-shadow:18px 0 45px rgba(0,0,0,.25)}
+  .main{margin-left:0}
+  body.nav-open .sidebar{transform:translateX(0)}
+  body.nav-open .overlay{display:block}
+}
+@media(max-width:760px){
+  body{font-size:15px}
+  .topbar{gap:8px;padding:0 10px}
+  .brand>span.brand-name{display:none}
+  .search-wrap{flex:1;width:auto;min-width:80px}
+  .theme-btn{display:none}
+  .main{padding:calc(var(--header-h) + 14px) 12px 60px}
+  .hero{border-radius:18px;padding:34px 24px 26px}
+  .hero h1{font-size:36px}
+  .hero .lead{font-size:14.5px}
+  .meta-grid{grid-template-columns:1fr}
+  .meta-card:first-child{grid-column:auto}
+  .paper{border-radius:16px;padding:27px 20px 32px}
+  article{font-size:14.8px}
+  article h2{font-size:22px}
+  article h3{font-size:17px}
+  .sidebar{width:min(87vw,330px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+@media print{
+  :root{--bg:#fff;--paper:#fff;--text:#111;--muted:#555;--line:#bbb;--line-soft:#ddd;--brand:#17365d}
+  html{scroll-behavior:auto;font-size:10.6pt}
+  body{background:#fff!important;color:#111!important}
+  .topbar,.sidebar,.overlay,#progress,.back-top,.copy-btn,.heading-link{display:none!important}
+  .main{margin:0!important;padding:0!important}
+  .content{max-width:none}
+  .hero{color:#111;background:#fff!important;border:1px solid #b8c7d8;box-shadow:none;border-radius:0;padding:20px 0 18px;margin-bottom:20px}
+  .hero:before{display:none}.hero h1{color:#17365d}.hero .lead{color:#333}.eyebrow{color:#1b7370}.hero-badge{color:#333;border-color:#ccc}.hero-badge strong{color:#111}.meta-card{border-color:#ccc;background:#fafcfe}.meta-label{color:#555}.meta-value{color:#222}.meta-value code{color:#222;background:#f1f1f1}
+  .paper{box-shadow:none;border:0;border-radius:0;padding:0;background:#fff}
+  article{font-size:10.3pt;line-height:1.6;color:#111}
+  article h2{break-before:page;border-top:0;padding-top:0;margin-top:0;color:#17365d;font-size:19pt}
+  article h2:first-of-type{break-before:auto}
+  article h3{break-after:avoid;color:#111;font-size:13pt;margin-top:1.3em}
+  h2,h3{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  .code-card{break-inside:avoid;border:1px solid #bbb;box-shadow:none;background:#f7f8fa}
+  .code-head{background:#e9edf2;border-color:#bbb}.code-lang{color:#333}
+  pre{background:#f7f8fa!important;color:#111!important;font-size:8.8pt;white-space:pre-wrap;overflow:visible}
+  pre code{min-width:0}
+  .table-scroll{overflow:visible;border:0;box-shadow:none}
+  table{font-size:8.8pt;border:1px solid #aaa}
+  th{background:#e7edf4!important;color:#111!important;border:1px solid #aaa}
+  td{border-color:#ccc;color:#111!important}
+  tbody tr{background:#fff!important}
+  blockquote{background:#f6faf9!important;color:#111!important;border-color:#4b9f9a}
+  a{color:#111!important;text-decoration:none!important}
+  :not(pre)>code{color:#222!important;background:#f2f2f2!important;border-color:#ddd}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content" style="position:absolute;left:-9999px;top:0;background:#fff;color:#123;padding:10px;z-index:999">跳到正文</a>
+<header class="topbar">
+  <button id="menu-btn" class="top-btn" type="button" aria-label="打开或关闭章节导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#top" aria-label="elinux-devkit 手册首页">
+    <span class="brand-logo" aria-hidden="true">EL</span>
+    <span class="brand-name">elinux-devkit</span><small>USER MANUAL · 1.4.2</small>
+  </a>
+  <div class="top-spacer"></div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="toc-search" type="search" placeholder="搜索目录，按 / 聚焦" aria-label="搜索目录" autocomplete="off">
+    <button id="clear-search" type="button" aria-label="清空搜索">×</button>
+  </div>
+  <button id="theme-btn" class="top-btn theme-btn" type="button" aria-label="切换主题">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+    <span class="label">主题</span>
+  </button>
+  <button id="print-btn" class="top-btn" type="button" aria-label="打印或另存为 PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+    <span class="label">打印</span>
+  </button>
+</header>
+<div id="progress" aria-hidden="true"></div>
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+<aside class="sidebar" id="sidebar" aria-label="章节目录">
+  <div class="sidebar-label">Contents · 章节目录</div>
+  <div class="nav-group" data-group="sec-1" data-title="1. 套件定位与术语"><div class="nav-row"><a class="nav-link nav-main" href="#sec-1" data-nav="sec-1">1. 套件定位与术语</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-1" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-1" hidden><li><a class="nav-link nav-sub-link" href="#sec-1-1" data-nav="sec-1-1">1.1 它是什么</a></li><li><a class="nav-link nav-sub-link" href="#sec-1-2" data-nav="sec-1-2">1.2 技能全景</a></li><li><a class="nav-link nav-sub-link" href="#sec-1-3" data-nav="sec-1-3">1.3 术语</a></li><li><a class="nav-link nav-sub-link" href="#sec-1-4" data-nav="sec-1-4">1.4 1.4.0 与 1.4.1 用户最容易误解的地方（1.4.2 已纠正）</a></li></ul></div>
+<div class="nav-group" data-group="sec-2" data-title="2. 安装与运行环境"><div class="nav-row"><a class="nav-link nav-main" href="#sec-2" data-nav="sec-2">2. 安装与运行环境</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-2" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-2" hidden><li><a class="nav-link nav-sub-link" href="#sec-2-1" data-nav="sec-2-1">2.1 运行环境</a></li><li><a class="nav-link nav-sub-link" href="#sec-2-2" data-nav="sec-2-2">2.2 方式一：Claude Code 插件（推荐）</a></li><li><a class="nav-link nav-sub-link" href="#sec-2-3" data-nav="sec-2-3">2.3 方式二：用户级/项目级 Skills</a></li><li><a class="nav-link nav-sub-link" href="#sec-2-4" data-nav="sec-2-4">2.4 方式三：Claude.ai / 桌面端</a></li><li><a class="nav-link nav-sub-link" href="#sec-2-5" data-nav="sec-2-5">2.5 安装后自检</a></li></ul></div>
+<div class="nav-group" data-group="sec-3" data-title="3. 五分钟上手"><div class="nav-row"><a class="nav-link nav-main" href="#sec-3" data-nav="sec-3">3. 五分钟上手</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-3" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-3" hidden><li><a class="nav-link nav-sub-link" href="#sec-3-1" data-nav="sec-3-1">3.1 进入项目并设套件根目录</a></li><li><a class="nav-link nav-sub-link" href="#sec-3-2" data-nav="sec-3-2">3.2 自动探测项目配置</a></li><li><a class="nav-link nav-sub-link" href="#sec-3-3" data-nav="sec-3-3">3.3 核对并确认配置</a></li><li><a class="nav-link nav-sub-link" href="#sec-3-4" data-nav="sec-3-4">3.4 先问一个明确问题</a></li><li><a class="nav-link nav-sub-link" href="#sec-3-5" data-nav="sec-3-5">3.5 查看产物</a></li></ul></div>
+<div class="nav-group" data-group="sec-4" data-title="4. 权限、确认与保密边界"><div class="nav-row"><a class="nav-link nav-main" href="#sec-4" data-nav="sec-4">4. 权限、确认与保密边界</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-4" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-4" hidden><li><a class="nav-link nav-sub-link" href="#sec-4-1" data-nav="sec-4-1">4.1 权限模型</a></li><li><a class="nav-link nav-sub-link" href="#sec-4-2" data-nav="sec-4-2">4.2 专利 strict</a></li><li><a class="nav-link nav-sub-link" href="#sec-4-3" data-nav="sec-4-3">4.3 外发扫描的实际含义</a></li></ul></div>
+<div class="nav-group" data-group="sec-5" data-title="5. 项目上下文配置"><div class="nav-row"><a class="nav-link nav-main" href="#sec-5" data-nav="sec-5">5. 项目上下文配置</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-5" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-5" hidden><li><a class="nav-link nav-sub-link" href="#sec-5-1" data-nav="sec-5-1">5.1 配置文件查找顺序</a></li><li><a class="nav-link nav-sub-link" href="#sec-5-2" data-nav="sec-5-2">5.2 主要配置段</a></li><li><a class="nav-link nav-sub-link" href="#sec-5-3" data-nav="sec-5-3">5.3 个人配置样例</a></li><li><a class="nav-link nav-sub-link" href="#sec-5-4" data-nav="sec-5-4">5.4 YAML 书写注意</a></li><li><a class="nav-link nav-sub-link" href="#sec-5-5" data-nav="sec-5-5">5.5 修改配置的交互</a></li></ul></div>
+<div class="nav-group" data-group="sec-6" data-title="6. 输出目录与交付物"><div class="nav-row"><a class="nav-link nav-main" href="#sec-6" data-nav="sec-6">6. 输出目录与交付物</a></div></div>
+<div class="nav-group" data-group="sec-7" data-title="7. 11 个技能使用说明"><div class="nav-row"><a class="nav-link nav-main" href="#sec-7" data-nav="sec-7">7. 11 个技能使用说明</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-7" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-7" hidden><li><a class="nav-link nav-sub-link" href="#sec-7-1" data-nav="sec-7-1">7.1 el-router：总控与多技能编排</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-2" data-nav="sec-7-2">7.2 el-project-context：项目上下文</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-3" data-nav="sec-7-3">7.3 elinux-driver-dev：驱动开发、移植与修复</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-4" data-nav="sec-7-4">7.4 bsp-bringup：新板启动与 BSP</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-5" data-nav="sec-7-5">7.5 elinux-code-review：代码与提交审查</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-6" data-nav="sec-7-6">7.6 elinux-bug-analysis：故障根因分析</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-7" data-nav="sec-7-7">7.7 elinux-code-optimize：测量驱动优化</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-8" data-nav="sec-7-8">7.8 elinux-kernel-analyze：内核源码分析</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-9" data-nav="sec-7-9">7.9 elinux-patent-writer：专利交底与草稿</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-10" data-nav="sec-7-10">7.10 elinux-interview-designer：面试题与评估手册</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-11" data-nav="sec-7-11">7.11 el-archify：架构图、一页报告与 deck</a></li><li><a class="nav-link nav-sub-link" href="#sec-7-12" data-nav="sec-7-12">7.12 datasheet-lookup：芯片手册检索子代理</a></li></ul></div>
+<div class="nav-group" data-group="sec-8" data-title="8. 标准工作流 W1–W6"><div class="nav-row"><a class="nav-link nav-main" href="#sec-8" data-nav="sec-8">8. 标准工作流 W1–W6</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-8" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-8" hidden><li><a class="nav-link nav-sub-link" href="#sec-8-1" data-nav="sec-8-1">W1 故障闭环：日志 → 根因 → 修复 → 审查</a></li><li><a class="nav-link nav-sub-link" href="#sec-8-2" data-nav="sec-8-2">W2 性能闭环：测量 → 分析 → 实施 → 审查 → 验证</a></li><li><a class="nav-link nav-sub-link" href="#sec-8-3" data-nav="sec-8-3">W3 新驱动交付：开发 → 自检审查 → 测试</a></li><li><a class="nav-link nav-sub-link" href="#sec-8-4" data-nav="sec-8-4">W4 成果转化：技术方案 → 专利草稿</a></li><li><a class="nav-link nav-sub-link" href="#sec-8-5" data-nav="sec-8-5">W5 新板启动</a></li><li><a class="nav-link nav-sub-link" href="#sec-8-6" data-nav="sec-8-6">W6 案例转题</a></li><li><a class="nav-link nav-sub-link" href="#sec-8-7" data-nav="sec-8-7">多意图与自定义组合</a></li></ul></div>
+<div class="nav-group" data-group="sec-9" data-title="9. 质量门禁与验证证据"><div class="nav-row"><a class="nav-link nav-main" href="#sec-9" data-nav="sec-9">9. 质量门禁与验证证据</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-9" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-9" hidden><li><a class="nav-link nav-sub-link" href="#sec-9-1" data-nav="sec-9-1">9.1 原则：先有证据，再谈分数</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-2" data-nav="sec-9-2">9.2 生成证据：驱动/构建检查</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-3" data-nav="sec-9-3">9.3 生成证据：审查用静态检查</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-4" data-nav="sec-9-4">9.4 计算门禁</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-5" data-nav="sec-9-5">9.5 红线与扣分</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-6" data-nav="sec-9-6">9.6 baseline：只看新增问题</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-7" data-nav="sec-9-7">9.7 实例：从证据到判定</a></li><li><a class="nav-link nav-sub-link" href="#sec-9-8" data-nav="sec-9-8">9.8 门禁能力边界</a></li></ul></div>
+<div class="nav-group" data-group="sec-10" data-title="10. 共享脚本与常用命令"><div class="nav-row"><a class="nav-link nav-main" href="#sec-10" data-nav="sec-10">10. 共享脚本与常用命令</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-10" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-10" hidden><li><a class="nav-link nav-sub-link" href="#sec-10-1" data-nav="sec-10-1">10.1 kitctx.py：配置卡片/校验/取值</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-2" data-nav="sec-10-2">10.2 md2deck.mjs：Markdown → 1920×1080 翻页 HTML</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-3" data-nav="sec-10-3">10.3 elrun.py：远程/本机执行包装</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-4" data-nav="sec-10-4">10.4 filter_expected.py：折叠团队预期告警</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-5" data-nav="sec-10-5">10.5 export_audit.py：外发前已知风险线索</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-6" data-nav="sec-10-6">10.6 loop_guard.py：迭代记录与熔断</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-7" data-nav="sec-10-7">10.7 内核解析/符号化/启动耗时</a></li><li><a class="nav-link nav-sub-link" href="#sec-10-8" data-nav="sec-10-8">10.8 check_result.py 与检查脚本</a></li></ul></div>
+<div class="nav-group" data-group="sec-11" data-title="11. Windows + 远程 Linux 构建服务器"><div class="nav-row"><a class="nav-link nav-main" href="#sec-11" data-nav="sec-11">11. Windows + 远程 Linux 构建服务器</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-11" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-11" hidden><li><a class="nav-link nav-sub-link" href="#sec-11-1" data-nav="sec-11-1">11.1 一次性准备</a></li><li><a class="nav-link nav-sub-link" href="#sec-11-2" data-nav="sec-11-2">11.2 检查连通与路径映射</a></li><li><a class="nav-link nav-sub-link" href="#sec-11-3" data-nav="sec-11-3">11.3 远程检查与报告</a></li></ul></div>
+<div class="nav-group" data-group="sec-12" data-title="12. 故障排查"><div class="nav-row"><a class="nav-link nav-main" href="#sec-12" data-nav="sec-12">12. 故障排查</a></div></div>
+<div class="nav-group" data-group="sec-13" data-title="13. 评测、回归与维护"><div class="nav-row"><a class="nav-link nav-main" href="#sec-13" data-nav="sec-13">13. 评测、回归与维护</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-13" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-13" hidden><li><a class="nav-link nav-sub-link" href="#sec-13-1" data-nav="sec-13-1">13.1 结构回归</a></li><li><a class="nav-link nav-sub-link" href="#sec-13-2" data-nav="sec-13-2">13.2 单元测试</a></li><li><a class="nav-link nav-sub-link" href="#sec-13-3" data-nav="sec-13-3">13.3 行为评测（可选）</a></li><li><a class="nav-link nav-sub-link" href="#sec-13-4" data-nav="sec-13-4">13.4 维护规则</a></li></ul></div>
+<div class="nav-group" data-group="sec-14" data-title="14. 能力边界与使用责任"><div class="nav-row"><a class="nav-link nav-main" href="#sec-14" data-nav="sec-14">14. 能力边界与使用责任</a><button class="nav-caret" type="button" aria-expanded="false" aria-controls="sub-sec-14" aria-label="展开或收起子章节">⌄</button></div><ul class="nav-sub" id="sub-sec-14" hidden><li><a class="nav-link nav-sub-link" href="#sec-14-1" data-nav="sec-14-1">14.1 工具能做什么、不能保证什么</a></li><li><a class="nav-link nav-sub-link" href="#sec-14-2" data-nav="sec-14-2">14.2 必须人工负责的动作</a></li><li><a class="nav-link nav-sub-link" href="#sec-14-3" data-nav="sec-14-3">14.3 推荐采用方式</a></li></ul></div>
+  <div class="no-results" id="no-results">没有匹配的章节。试试“门禁”“驱动”“配置”“远程”。</div>
+  <div class="sidebar-foot"><strong>elinux-devkit 1.4.2</strong><br>单文件离线用户手册<br>点击章首 # 可复制本节链接。</div>
+</aside>
+<main class="main" id="main-content">
+  <div class="content" id="top">
+    <section class="hero" aria-labelledby="manual-title">
+      <p class="eyebrow">Embedded Linux · AI Develop Kit</p>
+      <h1 id="manual-title">elinux-devkit 1.4.2 用户手册</h1>
+      <p class="lead">面向嵌入式 Linux 工程师的 AI 技能套件使用指南：从安装、项目上下文，到故障/驱动/审查闭环、验证证据、安全边界与远程构建。</p>
+      <div class="hero-badges">
+        <span class="hero-badge"><strong>11</strong> 技能</span>
+        <span class="hero-badge"><strong>W1–W6</strong> 工作流</span>
+        <span class="hero-badge">fail-closed <strong>质量门禁</strong></span>
+        <span class="hero-badge">单文件 · 离线可读</span>
+      </div>
+      <div class="meta-grid"><div class="meta-card"><span class="meta-label">适用版本</span><div class="meta-value">1.4.2（<code>.claude-plugin/plugin.json</code> / <code>marketplace.json</code>）</div></div>
+<div class="meta-card"><span class="meta-label">文档版本</span><div class="meta-value">1.0，2026-12-25</div></div>
+<div class="meta-card"><span class="meta-label">适用对象</span><div class="meta-value">使用 AI 编程助手的嵌入式 Linux 驱动、BSP、内核、测试与文档工程师</div></div>
+<div class="meta-card"><span class="meta-label">成套内容</span><div class="meta-value">11 个技能、1 个手册检索子代理、共享脚本与模板、SoC 知识库、评测与回归</div></div>
+<div class="meta-card"><span class="meta-label">许可</span><div class="meta-value">套件 Apache-2.0；内置第三方 archify 保留其独立许可</div></div></div>
+    </section>
+    <div class="paper">
+      <article>
+<blockquote>
+<p>本手册依据 1.4.2 当前包内的 README、技能说明、配置样例、脚本和权限/质量门禁契约编写。<code>VERSION.md</code> 中 1.4.1 及更早的记录仅作历史；其中“默认免确认许可”“自动 Major 豁免”“脱敏审计可作通过证明”等旧说法已废止。</p>
+</blockquote>
+<h2 id="sec-1">1. 套件定位与术语<a class="heading-link" href="#sec-1" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-1-1">1.1 它是什么<a class="heading-link" href="#sec-1-1" aria-label="复制本节链接">#</a></h3>
+<p>elinux-devkit 是面向 <strong>Claude Code 等支持 Skill 的 AI 编程环境</strong>的嵌入式 Linux 技能套件。它由三部分组成：</p>
+<ul>
+<li><strong>技能（skills）</strong>：把领域方法、检查清单、参考知识和工具调用流程交给模型，包括总控、上下文、驱动、BSP、审查、故障、优化、源码分析、专利、面试、可视化。</li>
+<li><strong>工程脚本</strong>：把上下文探测、日志解析、静态检查证据、质量门禁、远程执行、HTML/deck 生成、外发扫描、面试手册生成等变成可重复执行的工具。</li>
+<li><strong>共享约束</strong>：输出目录、编码规范、报告模板、权限边界、质量门禁规则、SoC 知识库和评测用例。</li>
+</ul>
+<p>它不是独立的图形化 IDE，也不是自动修内核的“黑盒”：所有专业结论仍要结合真实日志、源码、手册、硬件和工具输出；最终合入、上板、申请专利与外发仍需人工负责。</p>
+<h3 id="sec-1-2">1.2 技能全景<a class="heading-link" href="#sec-1-2" aria-label="复制本节链接">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>技能</th>
+<th>解决什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总控与上下文</td>
+<td><code>el-router</code></td>
+<td>识别多个意图，按依赖排序并串联技能</td>
+</tr>
+<tr>
+<td>总控与上下文</td>
+<td><code>el-project-context</code></td>
+<td>探测/加载/校验内核版本、架构、SoC、工具链、构建与远程主机</td>
+</tr>
+<tr>
+<td>内核与板级开发</td>
+<td><code>elinux-driver-dev</code></td>
+<td>驱动开发、移植、修复、DTS/binding、子系统接入、交付自检</td>
+</tr>
+<tr>
+<td>内核与板级开发</td>
+<td><code>bsp-bringup</code></td>
+<td>新板 BootROM → SPL → U-Boot → Kernel → rootfs 启动与构建系统</td>
+</tr>
+<tr>
+<td>质量与性能</td>
+<td><code>elinux-code-review</code></td>
+<td>kernel/driver patch、源码、提交审查，质量门禁</td>
+</tr>
+<tr>
+<td>质量与性能</td>
+<td><code>elinux-bug-analysis</code></td>
+<td>Oops/panic/KASAN/lockdep/hung task/OOM/启动故障等分析</td>
+</tr>
+<tr>
+<td>质量与性能</td>
+<td><code>elinux-code-optimize</code></td>
+<td>启动时间、中断延迟、CPU/内存/I/O、功耗、实时性优化</td>
+</tr>
+<tr>
+<td>源码洞察</td>
+<td><code>elinux-kernel-analyze</code></td>
+<td>符号定位、调用链、实现机制，分页 HTML 报告</td>
+</tr>
+<tr>
+<td>文档与交付</td>
+<td><code>elinux-patent-writer</code></td>
+<td>创新点评估、技术交底书、权利要求与说明书草稿</td>
+</tr>
+<tr>
+<td>文档与交付</td>
+<td><code>elinux-interview-designer</code></td>
+<td>简历锚定/岗位级别面试题、评分卡、HTML/XLSX 手册</td>
+</tr>
+<tr>
+<td>文档与交付</td>
+<td><code>el-archify</code></td>
+<td>10 类原生图、explainer 一页报告、1920×1080 翻页 deck</td>
+</tr>
+<tr>
+<td>跨技能代理</td>
+<td><code>datasheet-lookup</code></td>
+<td>在本地芯片手册中精准检索 TRM/Datasheet/Errata，不整读大 PDF</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-1-3">1.3 术语<a class="heading-link" href="#sec-1-3" aria-label="复制本节链接">#</a></h3>
+<ul>
+<li><strong><code>KIT_ROOT</code> / <code>EL_KIT_ROOT</code></strong>：本地套件根目录，含 <code>skills/</code>、<code>shared/</code>、<code>external/</code> 等。</li>
+<li><strong><code>PROJECT_ROOT</code></strong>：你要开发的内核/驱动项目根目录。非 git 项目时为当前工作目录。</li>
+<li><strong><code>OUTDIR</code></strong>：一次静态/构建检查的日志和机器证据输出目录。</li>
+<li><strong>skill/技能</strong>：由 <code>SKILL.md</code>、references、templates、scripts 组成的领域能力包。</li>
+<li><strong>check-result / 证据</strong>：检查脚本从真实日志、退出码和覆盖范围生成的机器可读 JSON。</li>
+<li><strong>quality gate / 门禁</strong>：读取证据和人工缺陷定级，输出绿色 / 带病提醒 / 强制阻断的脚本。</li>
+<li><strong>loop</strong>：自动迭代中的“修改—验证—记录”一轮，由 <code>loop_guard.py</code> 记录并在同错/超轮次时熔断。</li>
+<li><strong>VIS</strong>：可视化意图，即 <code>el-archify</code>；与其他技能并存时排在最后。</li>
+</ul>
+<h3 id="sec-1-4">1.4 1.4.0 与 1.4.1 用户最容易误解的地方（1.4.2 已纠正）<a class="heading-link" href="#sec-1-4" aria-label="复制本节链接">#</a></h3>
+<ol>
+<li><strong>没有“插件自带 Bash 免确认”</strong>：插件安装不会自动授予 Bash 或写文件权限；所有命令/写入按宿主环境正常确认。</li>
+<li><strong>没有“无证据也 100 分绿色”</strong>：正式质量门禁必须读取本轮 <code>check-result.json</code>；检查缺失、跳过、失败都阻断。</li>
+<li><strong>没有自动 Major 豁免</strong>：传入旧 <code>--waived-major</code> / <code>--waiver-by</code> 是参数错误；Major 永远红线。</li>
+<li><strong>外发审计不是脱敏器，也不是审批通过证明</strong>：它只查已知线索；无法解析的文件会要求人工核验。</li>
+<li><strong>专利 strict 是行为约定加受控写出脚本，不是操作系统级防泄露</strong>：直接 <code>Write/Edit/Bash</code> 可绕过脚本，真正硬隔离需宿主 hook/容器。</li>
+<li><strong>作者邮箱不强制 Gmail</strong>：使用真实、可验证、能签 DCO 的个人或企业邮箱；占位符不算合格交付。</li>
+<li><strong>BSP 不能把参考板 DDR 参数直接按新容量/位宽改</strong>：必须按实际颗粒、拓扑、PCB、频率由原厂工具重新生成并完整验证。</li>
+<li><strong>shell 脚本需要 bash</strong>：Windows 请用 Git Bash/WSL；原生 PowerShell 不能直接执行 <code>bash</code> 代码块。</li>
+</ol>
+<hr>
+<h2 id="sec-2">2. 安装与运行环境<a class="heading-link" href="#sec-2" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-2-1">2.1 运行环境<a class="heading-link" href="#sec-2-1" aria-label="复制本节链接">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>要求</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td>≥ 3.8；Windows 示例用 <code>python</code>，Linux 常用 <code>python3</code></td>
+<td>大多数共享脚本、检查证据、门禁、解析</td>
+</tr>
+<tr>
+<td>Git + Git Bash</td>
+<td>Windows 推荐官方 Git for Windows；Linux 用系统 bash/git</td>
+<td>shell 检查脚本、上下文探测、提交审查、符号化</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>≥ 18</td>
+<td><code>md2deck.mjs</code>、<code>el-archify</code> / archify CLI</td>
+</tr>
+<tr>
+<td>Chrome 或 Edge</td>
+<td>可选；没有时跳过浏览器检测并明确报告</td>
+<td>archify browser-check、md2deck 溢出检测、deck 测量</td>
+</tr>
+<tr>
+<td>openpyxl</td>
+<td>可选；生成/合并面试 XLSX 必需</td>
+<td>面试手册</td>
+</tr>
+<tr>
+<td>pypdf 或 pdftotext</td>
+<td>可选；外发审计解析 PDF 时需要</td>
+<td>PDF 文本提取</td>
+</tr>
+<tr>
+<td>内核工具链</td>
+<td>按任务准备：内核树 <code>checkpatch.pl</code>、sparse、smatch、spatch、gdb/addr2line、pahole、perf 等</td>
+<td>真实构建/静态检查与调试</td>
+</tr>
+<tr>
+<td>PyYAML</td>
+<td>可选；未安装时用内置严格 YAML 子集解析器</td>
+<td>解析 <code>.embedded-kit.yaml</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Windows 上 <code>python</code> 可能被 Microsoft Store 别名拦截，可改用 <code>py -3</code> 或供应商提供的真实解释器路径；本手册的 <code>python</code> 代表当前可用的 Python。Linux 下把 <code>python</code> 换成 <code>python3</code>。shell 代码块请用 Git Bash/WSL/Linux bash，不要直接粘到 Windows PowerShell。</p>
+</blockquote>
+<p>最小可用（不画图、不跑静态工具）：</p>
+<ul>
+<li>Claude Code 或兼容宿主；</li>
+<li>Python；</li>
+<li>Windows 额外需要 Git Bash；Git 用于提交审查/上下文探测。</li>
+</ul>
+<p>要做真实驱动质量门禁，请准备完整内核树/构建目录、交叉工具链、checkpatch、W=1 编译环境，以及 sparse、smatch、spatch、dtschema 等相应工具；缺少任何必需检查会被门禁记为证据不完整并阻断。</p>
+<h3 id="sec-2-2">2.2 方式一：Claude Code 插件（推荐）<a class="heading-link" href="#sec-2-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">git clone https://github.com/zhengdejin/elinux-devkit.git embedded-linux-kit
+claude --plugin-dir /absolute/path/to/embedded-linux-kit
+</code></pre></div>
+<p>把示例路径换成你的套件绝对路径；不同 Claude Code 版本如何加载本地插件，以其官方用法为准。插件会从 <code>skills/</code> 自动发现 11 个技能，并从 <code>agents/</code> 发现 <code>datasheet-lookup</code> 子代理。</p>
+<p><strong>插件不会自动修改权限白名单。</strong> <code>plugin.json</code> 不含无效的 <code>settings.permissions</code>；Read/Grep/Glob 以外的工具、Bash、写入均按用户/项目级 Claude Code 设置和交互确认执行。</p>
+<h3 id="sec-2-3">2.3 方式二：用户级/项目级 Skills<a class="heading-link" href="#sec-2-3" aria-label="复制本节链接">#</a></h3>
+<p>保持整个套件目录完整，再逐个挂载技能。Linux/Git Bash：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">KIT=/opt/embedded-linux-kit
+mkdir -p ~/.claude/skills
+for s in &quot;$KIT&quot;/skills/*/; do
+  ln -sfn &quot;$s&quot; ~/.claude/skills/&quot;$(basename &quot;$s&quot;)&quot;
+done
+export EL_KIT_ROOT=&quot;$KIT&quot;
+</code></pre></div>
+<p>Windows 无符号链接权限时，可使用 Claude Code 插件方式。把 <code>EL_KIT_ROOT</code> 写入 shell 配置或每轮设置。共享脚本、模板、<code>external/archify</code> 不在单个技能目录内，<strong>不要只复制一个 <code>SKILL.md</code></strong>。</p>
+<h3 id="sec-2-4">2.4 方式三：Claude.ai / 桌面端<a class="heading-link" href="#sec-2-4" aria-label="复制本节链接">#</a></h3>
+<p>可上传单个技能目录的 zip，适合 <code>elinux-patent-writer</code>、<code>elinux-interview-designer</code> 等以文档形成为主的任务。网页端脚本能力有限，不宜用于需要本地编译、sparse、远程执行、可靠 HTML 渲染的任务；<code>el-archify</code> 的完整能力需要 Node 与本地浏览器，网页端不支持完整链路。</p>
+<h3 id="sec-2-5">2.5 安装后自检<a class="heading-link" href="#sec-2-5" aria-label="复制本节链接">#</a></h3>
+<p>在 Git Bash/Linux：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">export EL_KIT_ROOT=/absolute/path/to/embedded-linux-kit
+bash &quot;$EL_KIT_ROOT/skills/el-project-context/scripts/detect_env.sh&quot; -h
+python &quot;$EL_KIT_ROOT/shared/scripts/kitctx.py&quot; --help
+python &quot;$EL_KIT_ROOT/evals/run_evals.py&quot; --list-cases
+</code></pre></div>
+<p>最小自检应能看到环境探测帮助、<code>kitctx</code> 子命令以及 14 个行为评测用例。若只需检查包完整性，可运行：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$EL_KIT_ROOT/evals/run_evals.py&quot;
+</code></pre></div>
+<p>结构回归可检查空文件、frontmatter、文件引用和脚本语法；在 Windows 无 bash 时会跳过 shell 检查，因此请安装 Git Bash 后运行，或确认这一跳过提示（1.4.2 在 Git Bash 下 5 个脚本均不再跳过）。</p>
+<hr>
+<h2 id="sec-3">3. 五分钟上手<a class="heading-link" href="#sec-3" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-3-1">3.1 进入项目并设套件根目录<a class="heading-link" href="#sec-3-1" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cd /path/to/your/target-project
+export EL_KIT_ROOT=/path/to/embedded-linux-kit
+</code></pre></div>
+<p>不要把开发项目本身与套件目录混为一谈；<code>.embedded-kit.yaml</code> 放在<strong>你的工程根</strong>。Windows Git Bash 路径如 <code>/d/work/project</code>、<code>/d/tools/embedded-linux-kit</code>。</p>
+<h3 id="sec-3-2">3.2 自动探测项目配置<a class="heading-link" href="#sec-3-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">bash &quot;$EL_KIT_ROOT/skills/el-project-context/scripts/detect_env.sh&quot; -w
+</code></pre></div>
+<p>常用选项：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">-k, --kernel DIR      内核源码目录
+-b, --build-dir DIR   构建输出目录（O=）
+-p, --project DIR     项目根
+-o, --output FILE     输出到指定文件
+-w, --write           写入 &lt;项目根&gt;/.embedded-kit.yaml
+-f, --force           与 -w/-o 合用覆盖已有文件
+-t, --target          在开发板上读取运行时信息
+</code></pre></div>
+<p>也可以用已有的 <code>.embedded-kit.yaml.example</code> 手工配置：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cp &quot;$EL_KIT_ROOT/.embedded-kit.yaml.example&quot; ./.embedded-kit.yaml
+# 编辑为真实项目参数
+</code></pre></div>
+<h3 id="sec-3-3">3.3 核对并确认配置<a class="heading-link" href="#sec-3-3" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$EL_KIT_ROOT/shared/scripts/kitctx.py&quot; validate
+python &quot;$EL_KIT_ROOT/shared/scripts/kitctx.py&quot; card
+</code></pre></div>
+<p><code>validate</code> 只读检查版本、vmlinux 调试信息、<code>.config</code> 架构、交叉编译器、远程 SSH 等。自动探测的 <code>kernel.version</code> <strong>不等于用户确认</strong>：只有用户明确确认目标内核版本后，才把 <code>project.kernel.version_confirmed</code> 设为 <code>true</code>。<code>detect_env.sh</code> 在 Git Bash 下会把本地套件/源码/工具路径写成 Windows 原生 <code>D:\...</code>；不会写 MSYS 的 <code>/d/...</code>。</p>
+<h3 id="sec-3-4">3.4 先问一个明确问题<a class="heading-link" href="#sec-3-4" aria-label="复制本节链接">#</a></h3>
+<p>在 Claude Code 中直接说：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">请按当前项目配置，给 SHT30 写一个 I2C 接口驱动，挂在 i2c-3，地址 0x44。
+</code></pre></div>
+<p>或者粘贴真实故障：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">这是板子重启前抓到的日志，内核 6.1，ARM64，请分析根因并给修复 patch：
+[粘贴日志]
+</code></pre></div>
+<p>套件会先加载项目上下文；信息不足时先问，不用猜的硬件值和未确认的内核版本来写代码。</p>
+<h3 id="sec-3-5">3.5 查看产物<a class="heading-link" href="#sec-3-5" aria-label="复制本节链接">#</a></h3>
+<p>默认报告/图/评分记录在项目根的 <code>eldk-output/</code>。例如：</p>
+<ul>
+<li>故障报告：<code>eldk-output/reports/bug-analysis/&lt;主题&gt;-bug-report.md</code></li>
+<li>审查报告：<code>eldk-output/reports/code-review/&lt;主题&gt;-review-report.md</code></li>
+<li>驱动交付：<code>eldk-output/reports/driver-dev/&lt;主题&gt;-driver-delivery.md</code></li>
+<li>图/一页报告：<code>eldk-output/diagrams/&lt;时间戳&gt;-&lt;slug&gt;/</code></li>
+<li>评分记录：<code>eldk-output/score-records/&lt;stage&gt;/round-*.json</code></li>
+</ul>
+<p>建议把 <code>eldk-output/</code> 加入 <code>.gitignore</code>。commit 审查的 stage 脚本会把 <code>eldk-output/</code>、<code>review-*.txt</code> 写入临时仓库的 <code>.git/info/exclude</code>。</p>
+<hr>
+<h2 id="sec-4">4. 权限、确认与保密边界<a class="heading-link" href="#sec-4" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-4-1">4.1 权限模型<a class="heading-link" href="#sec-4-1" aria-label="复制本节链接">#</a></h3>
+<p><strong>插件不授予任何 Bash 或写入免确认。</strong> 需要减少确认时，你可以人工审阅后把 <code>shared/permissions.json</code> 合并到自己的 <code>~/.claude/settings.json</code>。该可选清单只有：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">JSON</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-json">{&quot;permissions&quot;:{&quot;allow&quot;:[&quot;Read&quot;,&quot;Grep&quot;,&quot;Glob&quot;]}}
+</code></pre></div>
+<p>它不包含任何 Bash。不要自行添加 <code>Bash(git branch:*)</code>、<code>Bash(find:*)</code>、<code>Bash(rg:*)</code> 等“看起来只读”的通配规则：这些命令可通过参数删除/写文件或执行子进程，通配前缀不能约束副作用。</p>
+<p>以下操作仍应逐次确认：</p>
+<ul>
+<li><code>Edit</code>、<code>Write</code>、重定向、生成报告/记录/manifest；</li>
+<li><code>git commit</code>、<code>push</code>、<code>checkout</code>、<code>reset</code>、<code>rebase</code>、创建/删除 branch；</li>
+<li><code>ssh</code>/远程执行、编译、加载/卸载模块、刷写、重启、写 <code>/dev/mem</code>；</li>
+<li>任何外发、上传、发布或跨网段复制。</li>
+</ul>
+<h3 id="sec-4-2">4.2 专利 strict<a class="heading-link" href="#sec-4-2" aria-label="复制本节链接">#</a></h3>
+<ul>
+<li>未配置 <code>confidentiality.patent_mode</code> 或配置文件不存在时，专利写出守卫按 <strong>strict</strong> 处理；strict 不落盘，只在对话里输出。</li>
+<li>用户在本轮明确要求写入时，模型应调用 <code>patent_guard.py write --target &lt;path&gt; --authorized</code>，正文从 stdin 传入；脚本先打印将写入的绝对路径，再原子写入。</li>
+<li>单独的 <code>patent_guard.py check --target &lt;path&gt;</code> 只检查不写。</li>
+<li><strong>能力边界</strong>：当前插件没有可注册的写前 hook/文件权限拦截点；守卫只能约束走该脚本的写入，不能阻止直接 <code>Write/Edit/Bash</code>。要组织级保密，请启用宿主 hook 或在无外网、无写权限的容器中运行，并遵守公司的数据安全要求。</li>
+</ul>
+<h3 id="sec-4-3">4.3 外发扫描的实际含义<a class="heading-link" href="#sec-4-3" aria-label="复制本节链接">#</a></h3>
+<p><code>export_audit.py</code> 只扫描“已知模式”，包括 IPv4、邮箱、MAC、本地绝对路径、HTML 内嵌代码/base64、专利关键词、私钥/令牌字面量、AI-GENERATED 标识。它能读取 txt/md/code HTML 等文本、OOXML（<code>.docx/.xlsx/.pptx</code>）和文本型 PDF；遇到未知二进制、损坏/加密文档、无法可靠解码文本会记 <code>unscanned_content</code> 并要求人工核验。</p>
+<ul>
+<li>退出码 <code>0</code>：未检出 HIGH/WARN 已知模式，<strong>仍需人工全文复核</strong>。</li>
+<li>退出码 <code>1</code>：发现需人工核验项或未扫描项；未核验/脱敏前不要外发。</li>
+<li>退出码 <code>2</code>：参数或读取错误。</li>
+<li>它不执行 OCR、图片隐写、截图文字识别，也不做自动脱敏；生成清单时不会在清单标题写绝对路径，但 JSON 明细可能含本地路径供内部审计。</li>
+</ul>
+<p>示例：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/export_audit.py&quot; \
+  &quot;$PROJECT_ROOT/eldk-output/reports/code-review&quot; \
+  --manifest &quot;$PROJECT_ROOT/eldk-output/audit/review-audit.md&quot;
+</code></pre></div>
+<hr>
+<h2 id="sec-5">5. 项目上下文配置<a class="heading-link" href="#sec-5" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-5-1">5.1 配置文件查找顺序<a class="heading-link" href="#sec-5-1" aria-label="复制本节链接">#</a></h3>
+<ol>
+<li>用户对话中给出的明确信息（优先级最高，覆盖文件内容）；</li>
+<li><code>--config FILE</code> 或环境变量 <code>EL_KIT_CONFIG</code>；</li>
+<li>当前目录及逐级父目录的 <code>.embedded-kit.yaml</code>，向上到 git 顶层；</li>
+<li><code>~/.config/embedded-kit/default.yaml</code>。</li>
+</ol>
+<p>显式 <code>--config</code> 或 <code>EL_KIT_CONFIG</code> 指向不存在的文件是<strong>错误</strong>（退出 2），不会偷偷改用默认值；请检查路径。</p>
+<p>个人配置 <code>.embedded-kit.user.yaml</code> 查找顺序：<code>--user-config</code> / <code>EL_KIT_USER_CONFIG</code> → 项目配置同目录及向上的 <code>.embedded-kit.user.yaml</code> → <code>~/.config/embedded-kit/user.yaml</code>。它只允许合并 <code>user</code> / <code>custom</code> 顶层字段，不能覆盖 <code>project.*</code>。</p>
+<h3 id="sec-5-2">5.2 主要配置段<a class="heading-link" href="#sec-5-2" aria-label="复制本节链接">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>配置段</th>
+<th>常用键</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顶层</td>
+<td><code>kit_root</code>、<code>chip_docs.root</code></td>
+<td>套件根、本地芯片手册根（默认 <code>~/chip-docs</code>）</td>
+</tr>
+<tr>
+<td><code>project</code></td>
+<td><code>name</code>、<code>arch</code>、<code>soc</code>、<code>board</code></td>
+<td>项目与板级身份；<code>arch</code> 支持 arm64/arm/riscv/x86_64/mips，并兼容 x86/powerpc 映射</td>
+</tr>
+<tr>
+<td><code>project.kernel</code></td>
+<td><code>version</code>、<code>version_confirmed</code>、<code>source_path</code>、<code>build_path</code>、<code>vmlinux</code>、<code>config</code>、<code>modules_path</code>、<code>vendor_tree</code></td>
+<td>版本决定 API；只有确认后才置 <code>version_confirmed: true</code></td>
+</tr>
+<tr>
+<td><code>project.toolchain</code></td>
+<td><code>cross_compile</code>、<code>llvm</code></td>
+<td>交叉工具链前缀、是否 LLVM=1</td>
+</tr>
+<tr>
+<td><code>project</code></td>
+<td><code>build_system</code>、<code>rt_patch</code></td>
+<td>buildroot/yocto/openwrt/android/custom；是否 PREEMPT_RT</td>
+</tr>
+<tr>
+<td><code>build_host</code></td>
+<td><code>ssh.alias</code> 或 <code>ssh.host/user/port</code>、<code>kit_root</code>、<code>path_map</code></td>
+<td>Windows/Samba + SSH 编译服务器</td>
+</tr>
+<tr>
+<td><code>board_access</code></td>
+<td><code>serial</code>、<code>ssh</code>、<code>dangerous_ops_need_confirm</code></td>
+<td>只保存连接信息；套件不内置 MCP，也不因此自动刷写/重启</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td><code>style</code>、<code>extra_rules</code>、<code>static_tools</code>、<code>severity_threshold</code></td>
+<td>upstream/vendor/custom 审查口径</td>
+</tr>
+<tr>
+<td><code>optimize.targets</code></td>
+<td><code>boot_to_shell_ms</code>、<code>irq_latency_us_p99</code>、<code>mem_free_min_mb</code></td>
+<td>量化目标，用于判断优化是否达标</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>language</code>、<code>detail_level</code>、<code>code_comment_language</code>、<code>visual_report</code></td>
+<td>输出偏好；<code>visual_report</code> 可为 ask/always/never</td>
+</tr>
+<tr>
+<td><code>confidentiality</code></td>
+<td><code>patent_mode</code>、<code>redact_in_reports</code></td>
+<td>专利默认 strict；报告脱敏项是行为要求</td>
+</tr>
+<tr>
+<td><code>automation</code></td>
+<td><code>offline_mode</code>、<code>export_approval_required</code>、<code>max_retries</code></td>
+<td>自动 Loop/HITL 约定：driver_build 3、w1_review_rollback 2、deck_overflow 2、same_error_abort 2</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-5-3">5.3 个人配置样例<a class="heading-link" href="#sec-5-3" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">YAML</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-yaml">user:
+  name: 张三
+  email: zhangsan@company.example
+  todo_owner: 张三
+  todo_contact: zhangsan@company.example
+custom:
+  team: bsp
+</code></pre></div>
+<p>作者信息优先取此配置；未配置时可用 <code>git config user.name/user.email</code> 探测并由用户确认，仍无则保留明确的 TODO 占位，不编造。邮箱可以是真实可验证的企业或个人邮箱，不强制 Gmail；不要用占位符充当正式作者。</p>
+<h3 id="sec-5-4">5.4 YAML 书写注意<a class="heading-link" href="#sec-5-4" aria-label="复制本节链接">#</a></h3>
+<p>未安装 PyYAML 时使用内置严格 YAML 子集。推荐：</p>
+<ul>
+<li>只用空格缩进，不用 Tab；</li>
+<li>键值 <code>key: value</code>，短列表用 <code>[a, b]</code>；</li>
+<li>不写锚点/别名、标签、块标量 <code>|</code>/<code>&gt;</code>、重复键或未闭合引号；</li>
+<li>URL/主机端口列表可正常解析为字符串。</li>
+</ul>
+<p>用了不支持的语法会明确报错并指出行号，不会悄悄读错。复杂 YAML 可安装 PyYAML 并使用标准格式。</p>
+<h3 id="sec-5-5">5.5 修改配置的交互<a class="heading-link" href="#sec-5-5" aria-label="复制本节链接">#</a></h3>
+<p>说“把内核版本切换到 5.10.160”时，技能先展示变更前后 diff，并要求确认；确认后再写 <code>.embedded-kit.yaml</code>，同步 <code>version_confirmed: true</code>，提醒驱动 API 需要按 5.10 重新核对。</p>
+<p><code>validate</code> 的常见输出：</p>
+<ul>
+<li><code>kernel.version</code> 与 <code>include/config/kernel.release</code> 优先比较；基础三段一致、只差 <code>-rc</code>/localversion 后缀 → WARN，不算失败；</li>
+<li>基础三段不同 → FAIL；</li>
+<li>vmlinux 缺失/无 <code>.debug_info</code> → 对应警告/跳过；</li>
+<li><code>.config</code> 架构不匹配 → FAIL；</li>
+<li>远程模式下本地不存在的服务器路径 → SKIP，不误报。</li>
+</ul>
+<hr>
+<h2 id="sec-6">6. 输出目录与交付物<a class="heading-link" href="#sec-6" aria-label="复制本节链接">#</a></h2>
+<p>默认所有非代码产物写项目根 <code>eldk-output/</code>；实际源码仍在真实工程目录原位输出。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eldk-output/reports/code-review/</code></td>
+<td>审查 Markdown/HTML；commit 审查为 <code>commit/review-&lt;short&gt;.txt</code></td>
+</tr>
+<tr>
+<td><code>eldk-output/reports/bug-analysis/</code></td>
+<td>故障报告 Markdown/HTML</td>
+</tr>
+<tr>
+<td><code>eldk-output/reports/code-optimize/</code></td>
+<td>性能报告、基线/测量附件</td>
+</tr>
+<tr>
+<td><code>eldk-output/reports/kernel-analyze/</code></td>
+<td>内核源码分析 Markdown/HTML</td>
+</tr>
+<tr>
+<td><code>eldk-output/reports/bsp-bringup/</code></td>
+<td>bring-up 报告、板级差异清单</td>
+</tr>
+<tr>
+<td><code>eldk-output/reports/driver-dev/</code></td>
+<td>驱动交付说明、设计/测试方案</td>
+</tr>
+<tr>
+<td><code>eldk-output/diagrams/&lt;YYYYMMDD-HHMMSS&gt;-&lt;slug&gt;/</code></td>
+<td>archify candidate、HTML、deck、SVG、回执/证据</td>
+</tr>
+<tr>
+<td><code>eldk-output/score-records/&lt;stage目录&gt;/</code></td>
+<td>每轮独立质量评分 JSON（schema v2）</td>
+</tr>
+<tr>
+<td><code>eldk-output/loops/</code></td>
+<td>loop 状态与历史 Markdown</td>
+</tr>
+<tr>
+<td><code>eldk-output/audit/</code></td>
+<td>外发核验清单</td>
+</tr>
+<tr>
+<td><code>eldk-output/evals/</code></td>
+<td>评测输出/prompts</td>
+</tr>
+<tr>
+<td><code>eldk-output/patents/</code></td>
+<td>专利草稿，仅用户明确授权时落盘</td>
+</tr>
+<tr>
+<td><code>eldk-output/interviews/</code></td>
+<td>面试手册 HTML/XLSX/Markdown</td>
+</tr>
+<tr>
+<td><code>eldk-output/logs/</code></td>
+<td>要保留的检查/构建日志（临时日志可在系统临时目录）</td>
+</tr>
+<tr>
+<td><code>eldk-output/patches/</code></td>
+<td>独立 patch/diff</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要手写整份翻页 HTML：先按模板写 Markdown，再用 <code>md2deck.mjs</code> 或 archify 生成。最终回复应给出绝对/相对路径，而不是只说“已生成”。</p>
+<hr>
+<h2 id="sec-7">7. 11 个技能使用说明<a class="heading-link" href="#sec-7" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-7-1">7.1 <code>el-router</code>：总控与多技能编排<a class="heading-link" href="#sec-7-1" aria-label="复制本节链接">#</a></h3>
+<p>适用于一个请求涉及多个阶段，或表述模糊。例如：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">分析这个 Oops 并修复，然后审查补丁
+把驱动移植到 6.1，并优化启动时间，最后整理成报告
+根据这个 bug 出几道面试题
+</code></pre></div>
+<p>路由按依赖层排序：诊断/测量（BUG/OPT/KAN）→实施（DRV/BSP）→审查（REV）→转化（PAT/INT）→可视化（VIS）。用户明确“不用画图/别出页面”时不会追加可视化；同时要求分析+出图时，专业分析在前、VIS 最后。具体工作流见第 8 节。</p>
+<h3 id="sec-7-2">7.2 <code>el-project-context</code>：项目上下文<a class="heading-link" href="#sec-7-2" aria-label="复制本节链接">#</a></h3>
+<p>典型请求：“配置项目”“检测开发环境”“把内核切到 5.10.160”“这个板子的 SoC 是 AM62A7”。它负责加载/探测/校验前面第 5 节的配置，并把一行上下文卡片交给其它技能。配置缺失时，它会列出默认假设；驱动等任务涉及未确认内核版本时会先提问。</p>
+<h3 id="sec-7-3">7.3 <code>elinux-driver-dev</code>：驱动开发、移植与修复<a class="heading-link" href="#sec-7-3" aria-label="复制本节链接">#</a></h3>
+<p>适合 platform/I2C/SPI/IIO/hwmon/input/ASoC/V4L2/DMA/regmap/runtime PM 等驱动，以及 DTS/binding/Kconfig/Makefile。</p>
+<p>开始前尽量提供：</p>
+<ul>
+<li>SoC/板卡/DTS、参考驱动或工程路径；</li>
+<li>总线、地址、IRQ、GPIO、电源/时钟、芯片手册相关章节；</li>
+<li><strong>已确认</strong>的 kernel 版本、vendor_tree 与否、主线/vendor/out-of-tree 交付形态；</li>
+<li>作者姓名和真实邮箱（或个人配置中已有）。</li>
+</ul>
+<p>手册缺失时只能输出框架/占位，寄存器、位域、时序、FIFO 深度用 <code>TODO(DEVICE-SPECIFIC)</code>，不能编造。生成的代码须人工审查并上板验证；不能将含未确认硬件 TODO 的框架称为“直接可用”。</p>
+<p>团队 DTS GPIO 命名约定（<code>oem,&lt;名称&gt;-gpio</code>）只适用于 vendor/内部等明确采用该约定的场景，主线提交用标准命名；邮箱域偏好只能作为团队可选配置，不是套件硬规则。修复 W1 任务走最小改动，保留原作者信息。</p>
+<p>交付前自检应运行 <code>check_driver.sh</code>，将 <code>check-result.json</code> 交给 <code>quality_gate.py --check-report</code>；无证据/缺编译或静态覆盖/检查失败都只能写“未验证（强制阻断）”。</p>
+<h3 id="sec-7-4">7.4 <code>bsp-bringup</code>：新板启动与 BSP<a class="heading-link" href="#sec-7-4" aria-label="复制本节链接">#</a></h3>
+<p>适用于“新板子上电无串口输出”“适配 RK3588/AM62A 板”“Buildroot/Yocto 起不来”“DDR/SPL/U-Boot 卡住”。</p>
+<p>按 <code>BootROM → SPL → U-Boot → Kernel → rootfs</code> 输出链路/证据/责任层，并要求每一级成功后用实际现象确认再推进。至少准备：SoC/板型/参考板、电源与启动引脚、串口、时钟/DDR/存储、DDR 颗粒和拓扑、原理图、已有启动日志。</p>
+<p>DDR 参数不是普通差异项：优先用原厂 DDR 配置工具按实际颗粒（含 revision）、rank/位宽/颗粒数拓扑、PCB 走线、目标频率重新生成。只有同颗粒、同拓扑、同板型且已有验证证据才可直接复用参考板参数。变更后要检查训练日志、memtester/原厂工具多轮、温度/电压留量、重复冷启动；失败则退回原厂工具重新生成。</p>
+<h3 id="sec-7-5">7.5 <code>elinux-code-review</code>：代码与提交审查<a class="heading-link" href="#sec-7-5" aria-label="复制本节链接">#</a></h3>
+<p>输入可以是 git diff/patch、几个源文件、一个 out-of-tree 模块目录，或一个 git 仓库提交。审查覆盖正确性、并发/锁、资源和错误路径、安全、性能、可维护性、上游可接受性七维；问题按 Critical/Major/Minor/Suggestion 定级，必须给触发条件与后果。</p>
+<ul>
+<li>普通模式：先静态检查，再按模板出报告；HTML 需用户确认。</li>
+<li>修复/优化/自检模式：核对是否解决根因、是否引入新问题；W3 自检报告只列修正项但必须给真实门禁回执。</li>
+<li>commit 模式：本地 git，仅通过 <code>auto_commit.sh stage/commit -</code> 暂存/提交；禁止自动 push/amend/绕过 hook。Windows+Samba 下用 <code>prepare.py --no-checkpatch</code> 以避免挂载树问题。commit 的 checkpatch-only <code>@checkreport</code> 缺 W=1 覆盖，单独不能绿色，需要补充完整 check-result。</li>
+<li>质量门禁是报告的一部分，具体见第 9 节；证据不完整时报告只能是“未验证（强制阻断）”。</li>
+</ul>
+<h3 id="sec-7-6">7.6 <code>elinux-bug-analysis</code>：故障根因分析<a class="heading-link" href="#sec-7-6" aria-label="复制本节链接">#</a></h3>
+<p>适用于 Oops/panic、NULL pointer、paging request、KASAN/KFENCE/UBSAN、lockdep、sleeping in atomic、hung task、RCU stall、lockup、OOM、SError、启动失败、pstore/ramoops/vmcore 等。</p>
+<p>提供尽可能完整的日志（从第一个异常开始，不要只截最后 panic）、内核版本/架构、vmlinux 是否有调试信息、相关 <code>.ko</code>、源码/diff、复现条件、板子/负载/温度变化等。流程强调：先区分首个异常与级联结果 → 证据/符号化 → 假设与置信度 → 验证再修复。中/低置信度或存在多个相近假设时，先给验证步骤并等待反馈，不直接盲改。</p>
+<p>工具层面：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts/parse_kernel_log.py&quot; oops.log --json
+python &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts/parse_kernel_log.py&quot; oops.log --all
+</code></pre></div>
+<p>解析器支持常见 dmesg、串口日志、syslog/journal、pstore；ARM64 工具会用 ESR/FAR/pstate 辅助分类，但真实 VA 位数未提供时地址类型会标 <code>unknown</code>，需从日志/config 或 CLI 指定，避免误判。RISC-V/x86 不会回退到 ARM64 解剖文档。HTML 报告需用户确认后生成。</p>
+<h3 id="sec-7-7">7.7 <code>elinux-code-optimize</code>：测量驱动优化<a class="heading-link" href="#sec-7-7" aria-label="复制本节链接">#</a></h3>
+<p>适用于启动时间、中断/调度延迟、吞吐、内存、I/O、功耗、实时性。<strong>没有测量数据就不优化</strong>：只有目标（例如“启动 8.5 秒想压到 3 秒”）但无 initcall_debug/ftrace/perf 等数据时，只输出测量方案并停止，等待回传数据；不要要一份优化代码就猜测补丁。</p>
+<p>给数据后，按基线→瓶颈排序→方案收益/成本→实施→复审→复测给出闭环。启动耗时脚本会区分 initcall 与嵌套 probe，只汇总顶层并报告自身耗时，避免父/子重复相加。没有有效 initcall/probe 条目的普通 dmesg 会返回非零，不会假装“无耗时大头”。</p>
+<h3 id="sec-7-8">7.8 <code>elinux-kernel-analyze</code>：内核源码分析<a class="heading-link" href="#sec-7-8" aria-label="复制本节链接">#</a></h3>
+<p>适用于“<code>tcp_v4_connect</code> 怎么实现/在哪定义/追调用链”。需要内核源码路径；有 codegraph 索引时优先符号级查询，<strong>建索引前先询问用户</strong>。无索引走关键词驱动三阶段，读必要文件，不整树通读。输出实现步骤、关键函数、文件:行号证据和调用链，默认生成分页 HTML 报告（<code>eldk-output/reports/kernel-analyze/</code>）。</p>
+<h3 id="sec-7-9">7.9 <code>elinux-patent-writer</code>：专利交底与草稿<a class="heading-link" href="#sec-7-9" aria-label="复制本节链接">#</a></h3>
+<p>适用于技术方案可专利性初评、创新点挖掘、技术交底书、权利要求/说明书草稿。应提供方案问题、现有技术/对比方案、技术结构、效果数据（实测/预期）、公开情况、发明人/申请人/法域等；不要提供未公开但无权披露的第三方秘密。</p>
+<p>输出是<strong>草稿</strong>，不保证授权，必须经专利代理人检索/审核；申请前不要公开方案。strict 模式默认不落盘，用户明确要求才通过 <code>patent_guard.py write --authorized</code> 写入（详见第 4.2 节）。即使配置为 relaxed，也应按用户指示和保密边界处理。</p>
+<h3 id="sec-7-10">7.10 <code>elinux-interview-designer</code>：面试题与评估手册<a class="heading-link" href="#sec-7-10" aria-label="复制本节链接">#</a></h3>
+<p>两种入口：</p>
+<ul>
+<li><strong>简历锚定</strong>：每条题挂到简历真实经历/技术锚点，避免通用八股；支持 <code>bsp</code>、<code>security</code>、<code>iot-security</code> 三轨，输出候选人题面卷 + 面试官卷，含参考答案/追问/评分。</li>
+<li><strong>岗位级别</strong>：按初级/中级/高级/专家能力矩阵与题库设计；W6 可将真实故障转场景题（隐去答案、给分级追问与 rubric）。</li>
+</ul>
+<p>生成器会严格校验 JSON：track 只能是上述三轨，difficulty 基础/中/困难/开放，ID 唯一、anchor 引用有效、必填答案/要点非空、attack/defense 成对、权重和为 100 等；不合法退出 2 且不覆盖输出。缺 scorecard 时按轨注入默认评分卡。</p>
+<p>自然语言请求即可，模型会先产出 JSON，再按需要生成 HTML/XLSX/Markdown。多候选人 XLSX 合并从<strong>人工填写的评级（A–E）与每项维度分（1–5）</strong>重新计算，不依赖 Excel 公式缓存；任何维度未填、评级非法或缺评分卡则退出 1 且不生成对比表。不能用只填评级不填维度分的文件期待合并成功。</p>
+<h3 id="sec-7-11">7.11 <code>el-archify</code>：架构图、一页报告与 deck<a class="heading-link" href="#sec-7-11" aria-label="复制本节链接">#</a></h3>
+<p>这是套件内 archify 的唯一入口，支持 10 类原生图：architecture、workflow、sequence、dataflow、lifecycle、erd、class、tree、timeline、waterfall；另有 explainer 一页报告与 1920×1080 deck。</p>
+<ul>
+<li>场景一（画图）：直接说“画一下 I2C probe 的调用时序”“画 SoC 驱动分层架构”；写 candidate JSON → finalize → HTML；需要时导出 SVG。</li>
+<li>场景二（explainer）：明确说“做成一页报告/用页面讲/可视化一下”，产出原生图+面板的 HTML。</li>
+<li>场景三（deck）：场景二成功后自动生成翻页 deck；交付链接指向 deck，原 explainer 保留。W1/W2/W3 收尾只在用户同意时生成。</li>
+</ul>
+<p>依赖 Node ≥18 和 CLI；原生图 browser-check 需要 Chrome/Edge，缺失时明确“未验证视觉/截图”，只能 validate+deliver。<code>md2deck</code>/deck 溢出检查可用 Chrome/Edge；无浏览器时 <code>checked:false</code>，不能声称已验证 1920×1080。</p>
+<p>溢出退出码 1 时先精简/拆页；用户仍接受溢出可加 <code>--allow-overflow</code>，只会在真实溢出页标“未裁剪，可能遮挡”，不会裁内容或谎称已裁剪。Windows 的 <code>el-archify/SKILL.md</code> 提供 PowerShell 示例；不要照抄 Bash 的 <code>realpath/grep/awk/VAR=...</code>。产物都在 <code>eldk-output/diagrams/&lt;时间戳&gt;-&lt;slug&gt;/</code>，不要写 <code>.archify/</code>。archify 的 <code>demo/doctor/start/story/pr/code-analysis</code> 已裁剪/不可用，不要调用；只有本 wrapper 承诺的场景受支持。</p>
+<h3 id="sec-7-12">7.12 <code>datasheet-lookup</code>：芯片手册检索子代理<a class="heading-link" href="#sec-7-12" aria-label="复制本节链接">#</a></h3>
+<p>当任务需要查寄存器地址/位域、Pinmux、上下电/复位时序、时钟、中断、DMA、电气参数或 Errata 时自动/优先委派此子代理。它是“上下文防火墙”：只返回浓缩结论与页码/章节出处，不整读大型 PDF。</p>
+<p>先在 <code>.embedded-kit.yaml</code> 设置 <code>chip_docs.root</code>（默认 <code>~/chip-docs</code>）；SoC 目录索引和内建知识仅覆盖 <code>ti-am62ax</code>、<code>ti-j722s</code>，其它芯片仍可把手册放到该根目录检索。远程模式手册可能在服务器，通过 <code>build_host.path_map</code> 换算。缺少文档时明确“未找到”，不靠经验编寄存器值。</p>
+<hr>
+<h2 id="sec-8">8. 标准工作流 W1–W6<a class="heading-link" href="#sec-8" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-8-1">W1 故障闭环：日志 → 根因 → 修复 → 审查<a class="heading-link" href="#sec-8-1" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">elinux-bug-analysis → elinux-driver-dev → elinux-code-review
+</code></pre></div>
+<ul>
+<li>G1：根因置信度低/中，或 ≥2 个相近假设 → 先给验证步骤并等待反馈；</li>
+<li>G2：修复有多个取舍（加锁 vs 初始化顺序）→ 让用户选；</li>
+<li>审查门禁阻断（红线/证据不足/&lt;70）→ 回到修复，最多回退 2 次并记录 loop；带病提醒可继续汇总但必须保留清理建议；</li>
+<li>用户同意后可加 archify 做整个“根因→方案→验证”的一页报告/deck。</li>
+</ul>
+<h3 id="sec-8-2">W2 性能闭环：测量 → 分析 → 实施 → 审查 → 验证<a class="heading-link" href="#sec-8-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">elinux-code-optimize → driver-dev / bsp-bringup → code-review → code-optimize（复测）
+</code></pre></div>
+<ul>
+<li>G1：没有测量数据只输出测量方案并停止；</li>
+<li>G2：架构级改动（中断下半部、RT 补丁等）先确认；</li>
+<li>G3：审查门禁未通过不进入验证；报告必须含证据/得分/判定。</li>
+</ul>
+<h3 id="sec-8-3">W3 新驱动交付：开发 → 自检审查 → 测试<a class="heading-link" href="#sec-8-3" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">elinux-driver-dev → elinux-code-review（自检）→ elinux-driver-dev（测试方案）
+</code></pre></div>
+<p>按依赖 <code>order</code> 去重为 DRV→REV。用户只说“写个驱动”也会做轻量自检；但<strong>不能预填绿色/100 分</strong>。必须运行检查获得 check-result；无法运行或证据不完整时写“未验证（强制阻断）”。</p>
+<h3 id="sec-8-4">W4 成果转化：技术方案 → 专利草稿<a class="heading-link" href="#sec-8-4" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">optimize / driver-dev / bug-analysis 或用户材料 → elinux-patent-writer
+</code></pre></div>
+<p>创新点评估弱时如实告知；strict 不写文件；不做 explainer/deck 可视化收尾；输出须代理人审核。</p>
+<h3 id="sec-8-5">W5 新板启动<a class="heading-link" href="#sec-8-5" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">bsp-bringup → elinux-driver-dev（外设）→ elinux-bug-analysis（按需循环）
+</code></pre></div>
+<p>每一级启动成功后向用户确认实际现象再推进；DDR 重新生成与验证按 BSP 节。</p>
+<h3 id="sec-8-6">W6 案例转题<a class="heading-link" href="#sec-8-6" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">elinux-bug-analysis（若未分析）→ elinux-interview-designer
+</code></pre></div>
+<p>隐去答案/公司敏感信息，输出场景题、分级追问、参考答案与评分标准；不做可视化 deck。</p>
+<h3 id="sec-8-7">多意图与自定义组合<a class="heading-link" href="#sec-8-7" aria-label="复制本节链接">#</a></h3>
+<ul>
+<li>同一请求多意图按依赖层排序：诊断/测量→实施→审查→转化→VIS。</li>
+<li>没有匹配 W 时按“诊断→实施→质量→转化”；同层按用户叙述；超过 4 阶段先确认计划。</li>
+<li>用户明确不要图/只用文字时，不追加 archify；逗号并列的分析+出图仍保留分析。</li>
+</ul>
+<hr>
+<h2 id="sec-9">9. 质量门禁与验证证据<a class="heading-link" href="#sec-9" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-9-1">9.1 原则：先有证据，再谈分数<a class="heading-link" href="#sec-9-1" aria-label="复制本节链接">#</a></h3>
+<p>这是 1.4.2 的核心变化。质量门禁不是单看模型口头自评，而是：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Text</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-text">真实检查脚本/日志/退出码 → check-result.json → quality_gate.py → 评分记录与结论
+</code></pre></div>
+<p><code>quality_gate.py</code> 的正式 CLI <strong>必须</strong>带一个或多个 <code>--check-report &lt;check-result.json&gt;</code>。没有证据、JSON 非法、必需检查没运行/被跳过、检查退出码非 0、coverage 缺 compile 或 static、证据自相矛盾，全部退出 2 强制阻断。纯 <code>evaluate()</code> API 只用于算术/单测，不代表实际通过。</p>
+<h3 id="sec-9-2">9.2 生成证据：驱动/构建检查<a class="heading-link" href="#sec-9-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">KDIR=/absolute/path/to/kernel-or-build-dir
+MODDIR=/absolute/path/to/driver-module
+EL_KIT_ROOT=/absolute/path/to/embedded-linux-kit
+OUTDIR=&quot;$PWD/eldk-output/logs/driver-check-round1&quot;
+
+bash &quot;$EL_KIT_ROOT/skills/elinux-driver-dev/scripts/check_driver.sh&quot; \
+  -k &quot;$KDIR&quot; -d &quot;$MODDIR&quot; -o &quot;$OUTDIR&quot;
+</code></pre></div>
+<p>常用选项：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-k KDIR</code></td>
+<td>内核源码/已准备好的构建目录（必填）</td>
+</tr>
+<tr>
+<td><code>-d MODDIR</code> 或 <code>-t INTREE_PATH</code></td>
+<td>out-of-tree 模块目录或 in-tree 相对目录（二选一）</td>
+</tr>
+<tr>
+<td><code>-a ARCH</code>、<code>-c CROSS_COMPILE</code></td>
+<td>目标架构、交叉前缀；缺省读环境变量</td>
+</tr>
+<tr>
+<td><code>-b BINDING.yaml</code></td>
+<td>DT binding 校验，可重复；需要 dtschema</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>跳过 smatch/coccicheck 等慢检查；跳过会成为必需检查缺口，正式门禁阻断</td>
+</tr>
+<tr>
+<td><code>-o OUTDIR</code></td>
+<td>日志与 <code>check-result.json</code> 输出目录</td>
+</tr>
+<tr>
+<td><code>-B PREV.json</code></td>
+<td>把上一次 check-result 作 baseline，只把新增 <code>new</code> 纳入红线/扣分</td>
+</tr>
+</tbody>
+</table></div>
+<p>检查包括 checkpatch、W=1 编译、sparse、smatch、coccicheck（可用时）、指定 binding 校验；每项都记录命令、退出码、日志、error/warning 计数。sparse/smatch/coccicheck 的 make 退出码非 0 即失败，即使日志里没有 <code>warning:</code>/<code>error:</code> 文本。</p>
+<p>结果：</p>
+<ul>
+<li>退出 0：证据完整且新增 error/warning 为 0，可把 <code>OUTDIR/check-result.json</code> 交门禁；</li>
+<li>退出 1：有新增问题、检查失败或必需项未运行，门禁阻断；</li>
+<li>退出 2：参数/环境/证据生成失败。</li>
+</ul>
+<h3 id="sec-9-3">9.3 生成证据：审查用静态检查<a class="heading-link" href="#sec-9-3" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash"># patch / 文件 / 模块三选一；patch 与文件模式不需要编译
+bash &quot;$EL_KIT_ROOT/skills/elinux-code-review/scripts/run_static_checks.sh&quot; \
+  -p /path/to/fix.patch -k &quot;$KDIR&quot; -o &quot;$PWD/eldk-output/logs/review-round1&quot;
+bash &quot;$EL_KIT_ROOT/skills/elinux-code-review/scripts/run_static_checks.sh&quot; \
+  -d &quot;$MODDIR&quot; -k &quot;$KDIR&quot; -o &quot;$PWD/eldk-output/logs/review-round1&quot;
+</code></pre></div>
+<p>这个脚本覆盖 checkpatch 及适用时的 sparse/smatch，<strong>不运行 W=1 编译</strong>，因此 <code>coverage.compile=false</code>。单独作为门禁证据会被阻断；完整绿色结论需再通过 <code>--check-report</code> 传入覆盖 W=1 的 <code>check_driver.sh</code> 报告。commit 模式 <code>prepare.py</code> 输出的 <code>@checkreport</code> 类似：默认只含 checkpatch，单独不能绿色。</p>
+<h3 id="sec-9-4">9.4 计算门禁<a class="heading-link" href="#sec-9-4" aria-label="复制本节链接">#</a></h3>
+<p>证据存在后，人工审查问题计数由用户/审查者给 <code>--critical/--major/--minor/--suggestion</code>；检查 error/warning <strong>不能手填</strong>（<code>--static-*</code>、<code>--compile-*</code> 已禁用）：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$EL_KIT_ROOT/shared/scripts/quality_gate.py&quot; \
+  --check-report &quot;$OUTDIR/check-result.json&quot; \
+  --critical 0 --major 0 --minor 2 --suggestion 1 \
+  --stage w2_review --target drivers/foo.c --reviewer &quot;Zhang San&quot; \
+  --change &quot;修正 clk 错误路径&quot; \
+  --reason &quot;旧代码把 ERR_PTR 误判为 NULL，失败路径漏释放时钟&quot; \
+  --files drivers/foo.c
+</code></pre></div>
+<ul>
+<li>多份证据可重复 <code>--check-report</code>（例如 commit checkpatch + driver W=1/静态），按问题指纹取最大去重、coverage 取并集。</li>
+<li><code>--change</code> 与 <code>--reason</code> 必须成对且数量相等；每个修改点给原因。<code>--files</code> 列出本轮修改文件。</li>
+<li><code>--stage</code> 建议 <code>driver_build</code> / <code>w1_review</code> / <code>w2_review</code> / <code>w3_self_check</code> / <code>commit_review</code>；缺省 <code>review</code>。</li>
+<li><code>--target</code> 可重复，文件会记录 SHA256；<code>--reviewer</code> 缺省当前系统用户。</li>
+<li>正式评审不要加 <code>--no-record</code>；它仅用于临时复算，仍会校验证据，只是不落记录。</li>
+<li>记录写入 <code>&lt;项目根&gt;/eldk-output/score-records/&lt;stage slug+原文hash&gt;/round-NNNN_&lt;UTC时间&gt;_&lt;随机ID&gt;.json</code>，并发不撞号、不覆盖旧记录。</li>
+</ul>
+<h3 id="sec-9-5">9.5 红线与扣分<a class="heading-link" href="#sec-9-5" aria-label="复制本节链接">#</a></h3>
+<p>以下任一不满足 → 强制阻断（不管分数多高）：</p>
+<ol>
+<li>证据完整且覆盖 compile+static；所有 <code>required=true</code> 检查都执行且退出码为 0；</li>
+<li><code>new</code> 中 W=1 编译 Error = 0、Warning = 0；</li>
+<li><code>new</code> 中 checkpatch/sparse/smatch/coccicheck 等新增非预期 Error = 0、Warning = 0；</li>
+<li>人工审查 <code>Critical=0</code>、<code>Major=0</code>。</li>
+</ol>
+<p><strong>自动门禁不支持任何 Major 豁免。</strong> <code>--waived-major</code>、<code>--waiver-by</code> 直接参数错误。业务上确需接受 Major，只能走工具外独立审批；它不改变分数/退出码，报告仍要如实写“强制阻断”。不要用模型姓名、任意字符串签名。</p>
+<p>从 100 分起扣，下限 0：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th align="right">扣分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical</td>
+<td align="right">−40/个，红线</td>
+</tr>
+<tr>
+<td>Major</td>
+<td align="right">−15/个，红线</td>
+</tr>
+<tr>
+<td>Minor</td>
+<td align="right">−3/个</td>
+</tr>
+<tr>
+<td>Suggestion</td>
+<td align="right">−1/个</td>
+</tr>
+<tr>
+<td>W=1 编译新增 Warning</td>
+<td align="right">−2/条，红线</td>
+</tr>
+<tr>
+<td>新增非预期静态 Warning</td>
+<td align="right">−2/条，红线</td>
+</tr>
+<tr>
+<td>新增编译/静态 Error</td>
+<td align="right">只命中红线，不另扣分</td>
+</tr>
+</tbody>
+</table></div>
+<p>判定：证据完整且红线未命中时，<strong>≥85 绿色通道</strong>；<strong>70–84 带病提醒</strong>（非阻断，可继续但保留清理建议）；<strong>&lt;70、命中红线或证据不足强制阻断</strong>。不要将 tool warning 既当人工 Minor 又重复当 static warning 计分；人工缺陷计数只记录工具未自动覆盖的问题。</p>
+<h3 id="sec-9-6">9.6 baseline：只看新增问题<a class="heading-link" href="#sec-9-6" aria-label="复制本节链接">#</a></h3>
+<p>未给 baseline 时所有当前问题都是 <code>new</code>，这是保守设计。修复后重跑并比较：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">OUTDIR2=&quot;$PWD/eldk-output/logs/driver-check-round2&quot;
+bash &quot;$EL_KIT_ROOT/skills/elinux-driver-dev/scripts/check_driver.sh&quot; \
+  -k &quot;$KDIR&quot; -d &quot;$MODDIR&quot; -o &quot;$OUTDIR2&quot; -B &quot;$OUTDIR/check-result.json&quot;
+</code></pre></div>
+<p>或直接调用 <code>check_result.py build --manifest &lt;tsv&gt; --out &lt;json&gt; [--baseline prev.json] [--suite driver|review|commit|generic]</code>（通常由检查脚本自动调用）。基线应同源——同模块、同检查项、同一套环境；换基线或换工具可能导致存量/新增分类变化。没有 baseline 时保守按“全部新增”处理。</p>
+<h3 id="sec-9-7">9.7 实例：从证据到判定<a class="heading-link" href="#sec-9-7" aria-label="复制本节链接">#</a></h3>
+<p>一个完整绿色流程（基于实际 Git Bash 夹具验证的模式）：</p>
+<ol>
+<li><code>check_driver.sh</code> 产生 <code>out-pass/check-result.json</code>，<code>complete=true</code>、<code>coverage.compile=true</code>、<code>coverage.static=true</code>、<code>ok=true</code>；</li>
+<li>运行 <code>quality_gate.py --check-report ... --no-record --json</code> 得到 <code>decision=green, score=100, redline_hit=false, exit_code=0</code>；</li>
+<li>正式评审去掉 <code>--no-record</code> 并加 <code>--stage/--target/--reviewer</code> 生成 record，写入报告证据摘要。</li>
+</ol>
+<p>反例：sparse 的 make 以 2 退出但日志无 <code>warning:</code> 文本，check-result 会写 <code>sparse failed exit_code=2</code>、<code>ok=false</code>；门禁即使 score=100 也会 <code>decision=block</code> 并在 <code>redline_reasons</code> 写“验证证据不足：必需检查 sparse 退出码=2”。不能再用“日志没看到 warning”说通过。</p>
+<h3 id="sec-9-8">9.8 门禁能力边界<a class="heading-link" href="#sec-9-8" aria-label="复制本节链接">#</a></h3>
+<ul>
+<li><code>check-result</code> 校验 schema/计数/覆盖/退出码，但<strong>不能密码学证明日志确实由真实工具产出</strong>；需要强审计时由 CI 在受控环境重跑并比对。</li>
+<li>证据没有强制 TTL/目标哈希绑定；请在本轮最终代码修改后重新检查，记录 <code>generated_at</code> 与 check-report SHA256。</li>
+<li><code>quality_gate.py</code> 会写评分记录，不是只读脚本，也不在任何默认免确认白名单。<code>--list-records</code> 才是只读查看。</li>
+</ul>
+<hr>
+<h2 id="sec-10">10. 共享脚本与常用命令<a class="heading-link" href="#sec-10" aria-label="复制本节链接">#</a></h2>
+<p>所有相对路径脚本调用以 <code>KIT_ROOT</code> 为基准；以下 <code>$KIT_ROOT</code> 与 <code>$PROJECT_ROOT</code> 为绝对路径。</p>
+<h3 id="sec-10-1">10.1 <code>kitctx.py</code>：配置卡片/校验/取值<a class="heading-link" href="#sec-10-1" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; card
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; validate [--check-ssh] [--strict]
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; get project.kernel.version [--default V]
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; get user.email
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; env
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; json
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; where
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; user [--json]
+python &quot;$KIT_ROOT/shared/scripts/kitctx.py&quot; --config /abs/.embedded-kit.yaml card
+</code></pre></div>
+<p><code>env</code> 输出 shell <code>export KIT_*</code>，可用 <code>eval "$(python kitctx.py env)"</code>（bash）。个人配置只合并且回显 <code>user/custom</code>，不可覆盖项目字段。</p>
+<h3 id="sec-10-2">10.2 <code>md2deck.mjs</code>：Markdown → 1920×1080 翻页 HTML<a class="heading-link" href="#sec-10-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">node &quot;$KIT_ROOT/shared/scripts/md2deck.mjs&quot; report.md report.html \
+  [--title T] [--subtitle S] [--date YYYY-MM-DD] [--no-check] [--allow-overflow]
+</code></pre></div>
+<p>第一行 <code># 标题</code> 是封面；每个 <code>##</code> 起一页；支持标题 3/4 级、列表、表格、围栏代码、callout、badges、原始 HTML 等。有 Chrome/Edge 时检测溢出：退出 1 表示有页溢出，应拆页/精简。无浏览器时 <code>checked:false</code>，报告中要说明未验证；<code>--allow-overflow</code> 只在真实溢出页标注“未裁剪，可能遮挡”，不裁剪内容，不改变其它页。Markdown 链接仅安全协议可点击，<code>javascript:</code>/<code>data:</code> 等会被拦截。原始 HTML 块按其文档透传，不要输入不可信 HTML。</p>
+<h3 id="sec-10-3">10.3 <code>elrun.py</code>：远程/本机执行包装<a class="heading-link" href="#sec-10-3" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/elrun.py&quot; skills/&lt;skill&gt;/scripts/&lt;script&gt;.sh &lt;args&gt;
+python &quot;$KIT_ROOT/shared/scripts/elrun.py&quot; --dry-run &lt;script-rel&gt; &lt;args&gt;
+python &quot;$KIT_ROOT/shared/scripts/elrun.py&quot; --stdin oops.log skills/elinux-bug-analysis/scripts/symbolize.sh -e ... -k ...
+python &quot;$KIT_ROOT/shared/scripts/elrun.py&quot; check
+python &quot;$KIT_ROOT/shared/scripts/elrun.py&quot; map Z:/kernel/a.c
+python &quot;$KIT_ROOT/shared/scripts/elrun.py&quot; unmap /work/kernel/a.c
+</code></pre></div>
+<ul>
+<li>有 <code>build_host</code> 时经 SSH 执行，<code>.sh</code> 用 bash、<code>.py</code> 用 python3、<code>.mjs</code> 用 node；无则本机执行（Windows <code>.py</code> 用 python）。</li>
+<li>参数本地路径按 <code>path_map</code> 最长前缀自动换算，支持 <code>file:12</code> / <code>file:10-20</code>；<code>--no-convert</code> 关闭换算。</li>
+<li><code>--stdin FILE</code> 把本地日志送远端标准输入；当前目录在映射内会自动 cd 到远端对应目录。</li>
+<li>安全校验：脚本路径归一化/realpath 后必须在套件根内；SSH alias/host/user 不得以 <code>-</code> 开头或含空白控制字符；port 1..65535；违规退出 2。</li>
+</ul>
+<h3 id="sec-10-4">10.4 <code>filter_expected.py</code>：折叠团队预期告警<a class="heading-link" href="#sec-10-4" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/filter_expected.py&quot; --log checkpatch.log --outdir filtered
+python &quot;$KIT_ROOT/shared/scripts/filter_expected.py&quot; --dir &quot;$OUTDIR&quot; --outdir &quot;$OUTDIR/filtered&quot; --json
+python &quot;$KIT_ROOT/shared/scripts/filter_expected.py&quot; --log f.log --keep-expected --count
+</code></pre></div>
+<p>识别团队约定预期：未登记的 <code>oem</code> vendor prefix、<code>oem,&lt;x&gt;</code> compatible 未归档、<code>-gpio</code> 单数 deprecated。只用于减少阅读噪音/扣除预期项，<strong>不是通过判定</strong>；每条非预期告警仍需人工确认。退出码始终 0（参数/IO 错误2），因此不能拿它当 quality gate；真正的计数从 check-result 来。</p>
+<h3 id="sec-10-5">10.5 <code>export_audit.py</code>：外发前已知风险线索<a class="heading-link" href="#sec-10-5" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/export_audit.py&quot; &lt;files-or-dir&gt; \
+  [--manifest eldk-output/audit/audit.md] [--json]
+</code></pre></div>
+<p>扫描项、解码/格式支持、<code>unscanned_content</code> 与退出码见第 4.3 节。清单是人工核验依据，不是“无敏感信息”证书。<code>--manifest</code> 写文件，需确认目标路径。</p>
+<h3 id="sec-10-6">10.6 <code>loop_guard.py</code>：迭代记录与熔断<a class="heading-link" href="#sec-10-6" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/loop_guard.py&quot; record \
+  --state &quot;$PROJECT_ROOT/eldk-output/loops/loop.json&quot; --stage driver_build \
+  --status fail --changes &quot;修正 probe 时钟顺序&quot; --files drv.c \
+  --verify-cmd &quot;check_driver.sh ...&quot; --verify-exit 1 --log err.log
+python &quot;$KIT_ROOT/shared/scripts/loop_guard.py&quot; status --state ...
+python &quot;$KIT_ROOT/shared/scripts/loop_guard.py&quot; report --state ... --out ...
+python &quot;$KIT_ROOT/shared/scripts/loop_guard.py&quot; reset --state ... [--stage ...]
+</code></pre></div>
+<p>状态原子保存、进程锁。空/无日志不参与“相同错误”签名；连续 <code>same_error_abort</code>（默认2）次相同非空错误退出 3 熔断；失败次数达到 <code>max_retries</code>（默认3）退出4；其他可继续退出0；参数/状态错误退出2。<code>status=pass</code> 但 <code>--verify-exit</code> 非零会被拒绝。json/结构损坏保留原文件并报错，不会静默清空。</p>
+<h3 id="sec-10-7">10.7 内核解析/符号化/启动耗时<a class="heading-link" href="#sec-10-7" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts/parse_kernel_log.py&quot; oops.log --json
+python &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts/parse_kernel_log.py&quot; oops.log --all
+python &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts/esr_decode.py&quot; --help
+bash &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts/symbolize.sh&quot; -e /path/vmlinux \
+  -k /path/kernel -m /path/modules -c aarch64-linux-gnu- oops.log
+python &quot;$KIT_ROOT/skills/elinux-code-optimize/scripts/boot_time_analyze.py&quot; boot.log
+</code></pre></div>
+<ul>
+<li>日志解析器支持独立报告头拆事故；x86 的裸 <code>address:</code>/CR2 可提取；警告/堆栈符号化需要对应 vmlinux/模块含调试信息。</li>
+<li><code>symbolize.sh</code> 优先内核 <code>decode_stacktrace.sh</code>，回退 faddr2line/gdb/addr2line；PC 行不减一，返回地址帧减一；ARM64 Oops 调用栈首帧是 PC，x86/ARM32/RISC-V 首帧按返回地址处理。无真实 vmlinux 时只能得到无法解析，不代表无问题。</li>
+<li><code>boot_time_analyze.py</code> 需要 initcall_debug/probe 行，普通 dmesg 返回 1；它标 nested 不把父 initcall 与子 probe 重复相加。</li>
+</ul>
+<h3 id="sec-10-8">10.8 <code>check_result.py</code> 与检查脚本<a class="heading-link" href="#sec-10-8" aria-label="复制本节链接">#</a></h3>
+<p>一般用户只需正常调用 <code>check_driver.sh</code> / <code>run_static_checks.sh</code>，两者自动写 <code>OUTDIR/check-result.json</code>。高级/CI 可重建：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/shared/scripts/check_result.py&quot; build \
+  --manifest tools.tsv --out check-result.json [--baseline prev.json] \
+  [--suite driver|review|commit|generic]
+</code></pre></div>
+<p>manifest 为 7 列 TSV（name/category/exit_code/log_path/required/note/command），由检查脚本写，不建议手写。不要伪造日志/退出码；强审计由 CI 重跑。</p>
+<hr>
+<h2 id="sec-11">11. Windows + 远程 Linux 构建服务器<a class="heading-link" href="#sec-11" aria-label="复制本节链接">#</a></h2>
+<p>常见架构：源码在 Linux Samba 挂载到 Windows，编辑在 Windows，编译与静态检查经 SSH 在服务器执行。</p>
+<h3 id="sec-11-1">11.1 一次性准备<a class="heading-link" href="#sec-11-1" aria-label="复制本节链接">#</a></h3>
+<ol>
+<li>Windows 安装 Git for Windows/Git Bash、Python、必要 Node/浏览器，并将 SSH 别名配置到 <code>~/.ssh/config</code>；</li>
+<li>Linux 服务器也部署一份套件（git clone 或 scp），例如 <code>/opt/elinux-devkit</code>；</li>
+<li>在服务器项目的根执行环境探测并生成项目配置（经 SSH 或 Samba 可见的工程目录）：</li>
+</ol>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">cd /work/project
+EL_KIT_ROOT=/opt/elinux-devkit bash /opt/elinux-devkit/skills/el-project-context/scripts/detect_env.sh -w
+</code></pre></div>
+<ol start="4">
+<li>在 Windows 可见的 <code>.embedded-kit.yaml</code> 中补充：</li>
+</ol>
+<div class="code-card"><div class="code-head"><span class="code-lang">YAML</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-yaml">kit_root: /local/windows/kit/path       # 或删掉，用 EL_KIT_ROOT
+build_host:
+  ssh:
+    alias: devserver
+    # 或 host: 192.168.1.50 / user: dev / port: 22
+  kit_root: /opt/elinux-devkit
+  path_map:
+    - local: &quot;Z:/&quot;
+      remote: &quot;/work&quot;
+</code></pre></div>
+<p>本地 <code>kit_root</code> 与 <code>build_host.kit_root</code> 并存，互不覆盖。服务器探测时可以显式 <code>-p /work/project -k /work/kernel -o /work/project/.embedded-kit.yaml</code>。路径含空格请加引号。</p>
+<h3 id="sec-11-2">11.2 检查连通与路径映射<a class="heading-link" href="#sec-11-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">export EL_KIT_ROOT=/d/tools/embedded-linux-kit
+python &quot;$EL_KIT_ROOT/shared/scripts/elrun.py&quot; check
+python &quot;$EL_KIT_ROOT/shared/scripts/elrun.py&quot; map Z:/kernel/a.c
+python &quot;$EL_KIT_ROOT/shared/scripts/elrun.py&quot; unmap /work/kernel/a.c
+python &quot;$EL_KIT_ROOT/shared/scripts/elrun.py&quot; --dry-run skills/elinux-code-review/scripts/run_static_checks.sh ...
+</code></pre></div>
+<p><code>check</code> 会探测 SSH/远端脚本目录；如有 WARN 先解决，不要把“能打印命令”当成“远端已通过”。<code>--dry-run</code> 只显示将执行的命令。</p>
+<h3 id="sec-11-3">11.3 远程检查与报告<a class="heading-link" href="#sec-11-3" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$EL_KIT_ROOT/shared/scripts/elrun.py&quot; skills/elinux-driver-dev/scripts/check_driver.sh \
+  -k /work/kernel -d /work/driver -o /work/logs/check-round1
+</code></pre></div>
+<p>把日志和 <code>check-result.json</code> 放到 Samba 导出目录，本地可读；quality gate 本地读证据即可。<code>run_static_checks.sh</code> 同样经 elrun 调用。<strong>Windows 侧源码保持 LF，<code>git config core.autocrlf false</code></strong>，否则 checkpatch/构建会报行尾问题。<code>elrun</code> 会在本地路径命中 path_map 时自动换算；日志回传后可用 <code>filter_expected.py</code> 精简阅读。</p>
+<p>本机 Linux 无 <code>build_host</code> 时 elrun 自动本机执行；<code>build_host</code> 配置损坏、SSH 主机字段以 <code>-</code> 开头等会报错退出 2，不会尝试绕过。</p>
+<hr>
+<h2 id="sec-12">12. 故障排查<a class="heading-link" href="#sec-12" aria-label="复制本节链接">#</a></h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因/处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bash: command not found</code> 或 PowerShell 不支持 <code>sed/awk/realpath</code></td>
+<td>安装 Git for Windows，在 Git Bash 执行 bash 代码块；不要直接把 Bash 语法粘进 PowerShell。Linux 用系统 bash。</td>
+</tr>
+<tr>
+<td><code>python</code> 无输出/退出 49</td>
+<td>Microsoft Store 别名；改用真实 Python，如 <code>py -3</code> 或绝对 python.exe。Linux 用 <code>python3</code>。</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError: openpyxl / pypdf</code></td>
+<td>安装对应可选依赖到实际解释器；或在无该工具时按技能规则降级/报告，不伪造生成成功。</td>
+</tr>
+<tr>
+<td>插件安装后没有自动 Bash 权限</td>
+<td>设计如此；1.4.2 不自动授予，按宿主正常确认/谨慎用户配置。</td>
+</tr>
+<tr>
+<td><code>quality_gate.py</code> 提示“必须提供 --check-report”</td>
+<td>先运行对应检查脚本生成本轮 check-result；无检查不能绿色。</td>
+</tr>
+<tr>
+<td>门禁 <code>complete=false</code> / 验证证据不足</td>
+<td>查看 evidence.gaps：是否没安装工具、用了 <code>-s</code> 跳过、编译失败后跳过、必需检查退出码非 0。安装/运行后在最终代码上重跑，不能手填计数绕过。</td>
+</tr>
+<tr>
+<td><code>run_static_checks.sh</code> 生成证据但门禁仍阻断</td>
+<td>它不含 W=1 编译，coverage.compile=false；同时提供 <code>check_driver.sh</code> 的完整证据（可多次 --check-report）。</td>
+</tr>
+<tr>
+<td>参数 <code>--waived-major</code> 被拒绝</td>
+<td>设计如此，自动门禁 Major 永远红线；人工例外走工具外审批且不改工具判定。</td>
+</tr>
+<tr>
+<td>记录路径不在预期目录</td>
+<td><code>--record-dir</code> 默认取项目根（向上找 .git/.embedded-kit.yaml/eldk-output）；也可显式传 <code>--record-dir</code>。stage 目录带原文哈希，别按旧版无哈希目录找。</td>
+</tr>
+<tr>
+<td>配置错误“第 X 行不支持 YAML 语法”</td>
+<td>去掉 Tab、重复键、锚点/块标量或未闭合引号；用短列表/标准 YAML，必要时安装 PyYAML。</td>
+</tr>
+<tr>
+<td>指定 <code>--config</code> 文件不存在</td>
+<td>1.4.2 明确退出 2，不再静默默认；核对绝对路径或 EL_KIT_CONFIG。</td>
+</tr>
+<tr>
+<td><code>detect_env</code> 提示 arch unknown/未能确定 SoC</td>
+<td>自动探测只能作参考，手工填 <code>project.arch/soc/board</code>；不要把它当已确认硬件。</td>
+</tr>
+<tr>
+<td>Windows 上生成配置路径异常</td>
+<td>用 Git Bash 运行 1.4.2 detect_env，会输出原生 <code>D:\...</code>；若使用旧 1.4.1，/d/... 会不兼容原生 Python，升级或手工改路径。</td>
+</tr>
+<tr>
+<td>启动耗时脚本报无数据返回 1</td>
+<td>普通 dmesg 没有 initcall/probe 条目；采集 <code>initcall_debug</code> 日志，别把返回 1 当分析通过。</td>
+</tr>
+<tr>
+<td>symbolizer 无法解析</td>
+<td>检查 vmlinux 是否带 <code>.debug_info</code>、是否对应同一版本、<code>.ko</code> 模块目录和交叉工具链；缺符号本来就会提示无法解析。</td>
+</tr>
+<tr>
+<td>archify/md2deck 浏览器检测失败或 checked:false</td>
+<td>确认 Node≥18、Chrome/Edge 在 PATH，先 <code>node --help</code> 和 CLI 探测；无浏览器时如实报告未验证视觉/溢出。不要谎称已截图验证。</td>
+</tr>
+<tr>
+<td>可视化目录解析失败</td>
+<td>设置 EL_KIT_ROOT 或 kit_root；symlink 挂载不能假设相对路径。Windows 参考 SKILL 的 PowerShell 示例。</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="sec-13">13. 评测、回归与维护<a class="heading-link" href="#sec-13" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-13-1">13.1 结构回归<a class="heading-link" href="#sec-13-1" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/evals/run_evals.py&quot;
+python &quot;$KIT_ROOT/evals/run_evals.py&quot; --skill elinux-bug-analysis
+python &quot;$KIT_ROOT/evals/run_evals.py&quot; --list-cases
+</code></pre></div>
+<p>检查无空文件、SKILL frontmatter、引用路径和脚本语法。1.4.2 的 Python 语法检查用 built-in compile，不写 <code>__pycache__</code>；Windows 装 Git Bash 后会真实执行 5 个 shell 的 <code>bash -n</code>，不再把它作为跳过项。</p>
+<h3 id="sec-13-2">13.2 单元测试<a class="heading-link" href="#sec-13-2" aria-label="复制本节链接">#</a></h3>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">node --test &quot;$KIT_ROOT/shared/scripts/md2deck.test.mjs&quot;
+node --test &quot;$KIT_ROOT/skills/el-archify/scripts/&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/shared/scripts&quot; -p &quot;test_*.py&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/evals&quot; -p &quot;test_evals.py&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/skills/el-router/scripts&quot; -p &quot;test_*.py&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/skills/elinux-bug-analysis/scripts&quot; -p &quot;test_*.py&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/skills/elinux-code-optimize/scripts&quot; -p &quot;test_*.py&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/skills/elinux-interview-designer/scripts&quot; -p &quot;test_interview_builders.py&quot;
+python -m unittest discover -s &quot;$KIT_ROOT/skills/elinux-patent-writer/scripts&quot; -p &quot;test_patent_guard.py&quot;
+</code></pre></div>
+<p>1.4.2 发布前环境实测为 Python 183 + Node 47 = 230 项通过；这不替代你所在平台的依赖/宿主安装测试。</p>
+<h3 id="sec-13-3">13.3 行为评测（可选）<a class="heading-link" href="#sec-13-3" aria-label="复制本节链接">#</a></h3>
+<p>14 个用例覆盖全部 11 技能，每例有输出断言（最小长度、关键事实/错误结论排除）和产物检查（真实文件存在、内容校验、禁止落盘等）。</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">Bash / Git Bash</span><button class="copy-btn" type="button" aria-label="复制代码">复制</button></div><pre><code class="language-bash">python &quot;$KIT_ROOT/evals/run_behavior_evals.py&quot; \
+  --agent-cmd &quot;python my_agent_adapter.py --prompt {prompt_file} --out {output_file} --cwd {workdir}&quot; \
+  --runs 3 --out-dir &quot;$PROJECT_ROOT/eldk-output/evals/behavior&quot;
+</code></pre></div>
+<p><code>--agent-cmd</code> 由当前系统 shell 执行，含空格/复杂引号时请用适配器脚本承接，不依赖跨平台 <code>$(cat ...)</code>。适配器负责真实退出码、输出文本和产物；缺失依断言失败。</p>
+<ul>
+<li>每个 run 目录都会先清空重建，旧输出不继承；</li>
+<li>agent 非零退出、超时、断言不通过均失败；超时会终止进程树；</li>
+<li><code>pass@1</code> 为该用例 k 次尝试平均成功率；<code>pass@k</code> 至少一次过；<code>pass^k</code> 全部过；</li>
+<li>整轮默认按 <code>pass^k</code> 判定稳定通过；可显式 <code>--success-criterion pass_at_k</code> 放宽并写入口径；</li>
+<li><strong>workdir 不是安全沙箱</strong>，同用户同文件系统，需要隔离请在容器/低权限用户运行；</li>
+<li>用例仍为确定性冒烟/回归，不能证明所有语义正确；仓库未伪造真实模型基线，接入真实 agent 后自行跑并留档。</li>
+</ul>
+<h3 id="sec-13-4">13.4 维护规则<a class="heading-link" href="#sec-13-4" aria-label="复制本节链接">#</a></h3>
+<ol>
+<li>修改 SKILL 后跑对应 <code>run_evals.py --skill</code> 与相关单测；修改共享检查/门禁后同时跑 shared + evals 测试和真实 bash 语法验证。</li>
+<li>新故障案例同时沉淀到 bug-pattern-library 和 evals。</li>
+<li>新内核 LTS 发布后更新 <code>kernel-api-compat.md</code>；团队规范集中在 <code>shared/coding-style.md</code>。</li>
+<li>不要直接改 <code>external/archify/</code>；升级按 <code>external/README.md</code> 整目录替换与冒烟。</li>
+<li>真实 LLM 行为基线由实际被测 CLI 产生，不能把自写伪造输出当作模型成绩。</li>
+</ol>
+<hr>
+<h2 id="sec-14">14. 能力边界与使用责任<a class="heading-link" href="#sec-14" aria-label="复制本节链接">#</a></h2>
+<h3 id="sec-14-1">14.1 工具能做什么、不能保证什么<a class="heading-link" href="#sec-14-1" aria-label="复制本节链接">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可滚动表格"><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>能做什么</th>
+<th>不能保证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日志分析</td>
+<td>结构化提取 PC/ESR/地址/栈/多事故、给假设/验证</td>
+<td>没有源码/vmlinux/VA 信息时只能标注 unknown；不能替代实机验证</td>
+</tr>
+<tr>
+<td>代码审查/门禁</td>
+<td>固定规则计数、强制证据、检查清单</td>
+<td>不能证明日志未被伪造；不能替代代码所有者/测试</td>
+</tr>
+<tr>
+<td>外发审计</td>
+<td>更快找到已知敏感模式和不可扫描项</td>
+<td>不保证穷尽隐私、水印/图片隐写/OCR/零日格式；不是审批通过</td>
+</tr>
+<tr>
+<td>专利撰写</td>
+<td>结构化初评与草稿</td>
+<td>不保证授权/新颖性/法律意见；必须代理人审核</td>
+</tr>
+<tr>
+<td>驱动/BSP 生成</td>
+<td>参考框架、常见坑、TODO</td>
+<td>不会凭空知道寄存器/时序；硬件未确认时不能直接上板/量产</td>
+</tr>
+<tr>
+<td>面试</td>
+<td>有出处/评分/追问的题面与手册</td>
+<td>需结合团队实际；不能替代合法授权背景调查</td>
+</tr>
+<tr>
+<td>archify/deck</td>
+<td>真实 HTML/图/一页报告</td>
+<td>无浏览器无法视觉校验；不能保证未测试的渲染效果</td>
+</tr>
+<tr>
+<td>自动 Loop</td>
+<td>记录、熔断、质量门禁</td>
+<td>不是无限自治；涉及外发、刷写、低置信根因、缺测量、strict 均需人工暂停</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-14-2">14.2 必须人工负责的动作<a class="heading-link" href="#sec-14-2" aria-label="复制本节链接">#</a></h3>
+<ul>
+<li>合入前：真实构建/静态结果、人工审查结论、代码所有者审批；Major 例外走工具外正式审批。</li>
+<li>上板前：电源/时钟/引脚/DDR/串口等硬件确认；物理刷写、reboot、写 <code>/dev/mem</code> 必须人工确认。</li>
+<li>外发前：<strong>人工逐项核验</strong> export_audit 的高危/告警/未扫描项；遵守公司合规审批，不自动 push、外传或跨网段。</li>
+<li>专利申请前：由代理人确认；strict 未获用户本轮明确授权不落盘。</li>
+<li>面试/简历：处理个人数据遵守授权与隐私规则；不要生成或传播攻击性/违法内容。</li>
+<li>任何模型生成的源码/配置/命令：先读懂，再在安全环境验证；不要把输出直接用于生产。</li>
+</ul>
+<h3 id="sec-14-3">14.3 推荐采用方式<a class="heading-link" href="#sec-14-3" aria-label="复制本节链接">#</a></h3>
+<ol>
+<li>在非关键、可回滚项目试用，先跑配置/上下文/日志/审查等只读分析；</li>
+<li>逐步启用 build/静态证据链，先建立可信 baseline；</li>
+<li>给团队固定 <code>.embedded-kit.yaml</code> 模板和 <code>.embedded-kit.user.yaml</code> 个人配置边界；</li>
+<li>把 quality gate 决策与记录接入 CI 时，在受控 CI 重跑检查并保留原始日志哈希；不要把本地 LLM 生成数当唯一审计；</li>
+<li>对需要硬保密的场景使用宿主 hook/容器/无外网环境，不能只依赖提示词。</li>
+</ol>
+<hr>
+<p><strong>文档结束。</strong> 具体字段、报告模板和每技能参数以套件内当前 <code>README.md</code>、<code>shared/</code>、各 <code>SKILL.md</code> 与 1.4.2 <code>VERSION.md</code> 为准；历史版本文档只用于追溯，不应继续按其权限、豁免或审计承诺操作。</p>
+      </article>
+    </div>
+  </div>
+</main>
+<button class="back-top" id="back-top" type="button" aria-label="返回顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
+</button>
+<script>
+(function(){
+  "use strict";
+  var docEl=document.documentElement;
+  var body=document.body;
+  var themeKey="eldk-manual-theme";
+  var themeBtn=document.getElementById("theme-btn");
+  var topbarTheme=function(){
+    var t=docEl.getAttribute("data-theme");
+    if(themeBtn){themeBtn.setAttribute("aria-label",t==="dark"?"切换到浅色主题":"切换到深色主题");}
+  };
+  var setTheme=function(t){
+    docEl.setAttribute("data-theme",t);
+    try{localStorage.setItem(themeKey,t)}catch(e){}
+    topbarTheme();
+  };
+  var stored=null;
+  try{stored=localStorage.getItem(themeKey)}catch(e){}
+  if(stored==="dark"||stored==="light"){setTheme(stored)}
+  else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){setTheme("dark")}
+  else{setTheme("light")}
+  if(themeBtn){themeBtn.addEventListener("click",function(){
+    setTheme(docEl.getAttribute("data-theme")==="dark"?"light":"dark");
+  });}
+  var printBtn=document.getElementById("print-btn");
+  if(printBtn){printBtn.addEventListener("click",function(){window.print()});}
+
+  var menuBtn=document.getElementById("menu-btn");
+  var overlay=document.getElementById("overlay");
+  var sidebar=document.getElementById("sidebar");
+  function closeNav(){body.classList.remove("nav-open");if(menuBtn){menuBtn.setAttribute("aria-expanded","false")}}
+  function toggleNav(){
+    body.classList.toggle("nav-open");
+    var open=body.classList.contains("nav-open");
+    if(menuBtn){menuBtn.setAttribute("aria-expanded",String(open))}
+  }
+  if(menuBtn){menuBtn.addEventListener("click",toggleNav)}
+  if(overlay){overlay.addEventListener("click",closeNav)}
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){closeNav();}
+    var tag=(e.target&&e.target.tagName||"").toLowerCase();
+    if(e.key==="/"&&tag!=="input"&&tag!=="textarea"){
+      e.preventDefault();var s=document.getElementById("toc-search");if(s){s.focus();}
+    }
+  });
+
+  // Expand/collapse subsections.
+  var carets=Array.prototype.slice.call(document.querySelectorAll(".nav-caret"));
+  carets.forEach(function(btn){
+    btn.addEventListener("click",function(e){
+      e.preventDefault();
+      var target=document.getElementById(btn.getAttribute("aria-controls"));
+      if(!target){return}
+      var expanded=btn.getAttribute("aria-expanded")==="true";
+      btn.setAttribute("aria-expanded",String(!expanded));
+      target.hidden=expanded;
+    });
+  });
+  function openGroup(group){
+    if(!group){return}
+    var btn=group.querySelector(".nav-caret");
+    var sub=group.querySelector(".nav-sub");
+    if(btn&&sub&&sub.hidden){btn.setAttribute("aria-expanded","true");sub.hidden=false;}
+  }
+  // Sidebar links on mobile close the drawer.
+  Array.prototype.slice.call(document.querySelectorAll(".nav-link")).forEach(function(a){
+    a.addEventListener("click",function(){if(window.innerWidth<=1180){closeNav()}});
+  });
+
+  var links=Array.prototype.slice.call(document.querySelectorAll(".nav-link"));
+  var headings=Array.prototype.slice.call(document.querySelectorAll("article h2[id],article h3[id]"));
+  var currentId="";
+  function setActive(id){
+    if(!id||id===currentId){return}
+    currentId=id;
+    links.forEach(function(a){a.classList.toggle("active",a.getAttribute("data-nav")===id)});
+    var activeLink=document.querySelector('.nav-link[data-nav="'+id+'"]');
+    if(activeLink){
+      var group=activeLink.closest(".nav-group");
+      if(group){
+        Array.prototype.slice.call(document.querySelectorAll(".nav-group.active-group")).forEach(function(g){if(g!==group){g.classList.remove("active-group")}});
+        group.classList.add("active-group");
+        openGroup(group);
+      }
+      // Keep the current link visible inside the independently scrolling sidebar.
+      if(sidebar){
+        var r=activeLink.getBoundingClientRect(), sr=sidebar.getBoundingClientRect();
+        if(r.top<sr.top+10||r.bottom>sr.bottom-10){activeLink.scrollIntoView({block:"nearest"});}
+      }
+    }
+  }
+  var progress=document.getElementById("progress");
+  var backTop=document.getElementById("back-top");
+  var ticking=false;
+  function onScroll(){
+    if(ticking){return}
+    ticking=true;
+    window.requestAnimationFrame(function(){
+      ticking=false;
+      var y=window.scrollY||window.pageYOffset;
+      var max=docEl.scrollHeight-window.innerHeight;
+      if(progress){progress.style.width=(max>0?Math.min(100,y/max*100):0)+"%";}
+      if(backTop){backTop.classList.toggle("show",y>620);}
+      var id="";
+      for(var i=0;i<headings.length;i++){
+        if(headings[i].getBoundingClientRect().top<=140){id=headings[i].id}else{break}
+      }
+      if(id){setActive(id)}
+    });
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",onScroll);
+  onScroll();
+  if(backTop){backTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});}
+
+  // Copy buttons, including a fallback for local file contexts without Clipboard API permission.
+  function fallbackCopy(text){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  document.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest(".copy-btn"):null;
+    if(!btn){return}
+    var card=btn.closest(".code-card");
+    if(!card){return}
+    var code=card.querySelector("code");
+    if(!code){return}
+    var text=code.innerText;
+    var done=function(ok){
+      btn.textContent=ok?"已复制":"复制失败";
+      btn.classList.toggle("copied",ok);
+      window.setTimeout(function(){btn.textContent="复制";btn.classList.remove("copied")},1600);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(fallbackCopy(text))});
+    }else{done(fallbackCopy(text));}
+  });
+
+  // Filter the sidebar by chapter title or subsection title.
+  var search=document.getElementById("toc-search");
+  var clear=document.getElementById("clear-search");
+  var groups=Array.prototype.slice.call(document.querySelectorAll(".nav-group"));
+  var noResults=document.getElementById("no-results");
+  function filterNav(raw){
+    var q=(raw||"").trim().toLowerCase();
+    var visibleGroups=0;
+    groups.forEach(function(group){
+      var main=group.querySelector(".nav-main");
+      var subs=Array.prototype.slice.call(group.querySelectorAll(".nav-sub-link"));
+      var mainText=(group.getAttribute("data-title")||"").toLowerCase();
+      var mainMatch=!q||mainText.indexOf(q)!==-1;
+      var visibleSubs=0;
+      subs.forEach(function(sub){
+        var match=!q||mainMatch||sub.textContent.toLowerCase().indexOf(q)!==-1;
+        sub.parentNode.style.display=match?"":"none";
+        if(match){visibleSubs++}
+      });
+      var show=mainMatch||visibleSubs>0;
+      group.style.display=show?"":"none";
+      if(show){
+        visibleGroups++;
+        if(q){openGroup(group)}
+      }
+    });
+    if(noResults){noResults.style.display=visibleGroups===0?"block":"none"}
+    if(clear){clear.style.display=q?"inline-flex":"none"}
+  }
+  if(search){
+    search.addEventListener("input",function(){filterNav(search.value)});
+    search.addEventListener("keydown",function(e){if(e.key==="Escape"){search.value="";filterNav("");search.blur();}});
+  }
+  if(clear){clear.addEventListener("click",function(){search.value="";filterNav("");search.focus();});}
+  // If query search hid the active link, active state still updates internally; clearing reveals it again.
+})();
+</script>
+</body>
+</html>
